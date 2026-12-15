@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._deprecated &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_compat._compat &mdash; scitex-decorators 0.1.12 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -62,7 +62,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
-      <li class="breadcrumb-item active">scitex_decorators._deprecated</li>
+      <li class="breadcrumb-item active">scitex_compat._compat</li>
       <li class="wy-breadcrumbs-aside">
       </li>
   </ul>
@@ -71,19 +71,19 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <h1>Source code for scitex_decorators._deprecated</h1><div class="highlight"><pre>
+  <h1>Source code for scitex_compat._compat</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-08-21 20:57:29 (ywatanabe)&quot;</span>
-<span class="c1"># File: /home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_deprecated.py</span>
-<span class="c1"># ----------------------------------------</span>
+<span class="c1"># File: src/scitex_compat/_compat.py</span>
+
+<span class="sd">&quot;&quot;&quot;Core deprecation decorator and compat shims.</span>
+
+<span class="sd">Implementation of the public surface re-exported from</span>
+<span class="sd">``scitex_compat.__init__`` — kept in its own module so the test suite can</span>
+<span class="sd">mirror it as ``tests/scitex_compat/test__compat.py``.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-
-<span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
-<span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
-<span class="c1"># ----------------------------------------</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -91,48 +91,50 @@
 
 <div class="viewcode-block" id="deprecated">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.deprecated">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">deprecated</span><span class="p">(</span><span class="n">reason</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forward_to</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    A decorator to mark functions as deprecated. It will result in a warning being emitted</span>
-<span class="sd">    when the function is used.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">deprecated</span><span class="p">(</span><span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">forward_to</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Mark a function as deprecated, optionally forwarding calls to its replacement.</span>
 
-<span class="sd">    Args:</span>
-<span class="sd">        reason (str): A human-readable string explaining why this function was deprecated.</span>
-<span class="sd">        forward_to (str): Optional module path to forward calls to (e.g., &quot;..session.start&quot;).</span>
-<span class="sd">                         If provided, calls will be forwarded to the new function instead of</span>
-<span class="sd">                         executing the original deprecated function.</span>
+<span class="sd">    Canonical SSOT for the ecosystem (see SOC.md). Pure stdlib — safe for any</span>
+<span class="sd">    Layer 0 leaf to import without dragging numpy / scitex-decorators.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    reason : str, optional</span>
+<span class="sd">        Human-readable explanation of why the function was deprecated.</span>
+<span class="sd">    forward_to : str, optional</span>
+<span class="sd">        Dotted module path to the replacement, e.g. ``&quot;..session.start&quot;`` or</span>
+<span class="sd">        ``&quot;scitex.session.start&quot;``. When provided, calls are forwarded to the</span>
+<span class="sd">        new function (via ``importlib``) and the wrapper&#39;s docstring is</span>
+<span class="sd">        auto-generated by combining a deprecation notice with the target&#39;s</span>
+<span class="sd">        docstring. Relative paths starting with ``..`` are resolved against</span>
+<span class="sd">        the decorated function&#39;s ``__module__``.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">forward_to</span><span class="p">:</span>
-            <span class="c1"># Create a forwarding wrapper with auto-generated docstring</span>
+            <span class="c1"># Forwarding wrapper: emit warning then call the new target.</span>
+            <span class="c1"># Capture into a non-Optional local so closures see a str.</span>
+            <span class="n">_forward_to</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">forward_to</span>
+
             <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
-            <span class="k">def</span><span class="w"> </span><span class="nf">new_func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">_forwarding_wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is deprecated: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
                     <span class="ne">DeprecationWarning</span><span class="p">,</span>
                     <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                 <span class="p">)</span>
-                <span class="c1"># Dynamic import and call forwarding</span>
-                <span class="n">module_path</span><span class="p">,</span> <span class="n">function_name</span> <span class="o">=</span> <span class="n">forward_to</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="n">module_path</span><span class="p">,</span> <span class="n">function_name</span> <span class="o">=</span> <span class="n">_forward_to</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
-                <span class="c1"># Handle relative imports</span>
                 <span class="k">if</span> <span class="n">module_path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;..&quot;</span><span class="p">):</span>
-                    <span class="c1"># Get the module where the function was defined (not the calling module)</span>
                     <span class="n">func_module</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__module__</span>
-
                     <span class="k">if</span> <span class="n">func_module</span><span class="p">:</span>
-                        <span class="c1"># Convert relative import to absolute based on the function&#39;s module</span>
                         <span class="n">package_parts</span> <span class="o">=</span> <span class="n">func_module</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
-                        <span class="c1"># Count the number of dots to determine how many levels to go up</span>
                         <span class="n">level_count</span> <span class="o">=</span> <span class="mi">0</span>
                         <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">module_path</span><span class="p">:</span>
                             <span class="k">if</span> <span class="n">char</span> <span class="o">==</span> <span class="s2">&quot;.&quot;</span><span class="p">:</span>
                                 <span class="n">level_count</span> <span class="o">+=</span> <span class="mi">1</span>
                             <span class="k">else</span><span class="p">:</span>
                                 <span class="k">break</span>
-
-                        <span class="c1"># Remove the relative part and create absolute path</span>
                         <span class="k">if</span> <span class="n">level_count</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                             <span class="n">base_package_parts</span> <span class="o">=</span> <span class="n">package_parts</span><span class="p">[:</span><span class="o">-</span><span class="n">level_count</span><span class="p">]</span>
                             <span class="k">if</span> <span class="n">base_package_parts</span><span class="p">:</span>
@@ -144,7 +146,6 @@
                                     <span class="k">else</span> <span class="n">base_package</span>
                                 <span class="p">)</span>
                             <span class="k">else</span><span class="p">:</span>
-                                <span class="c1"># Can&#39;t go up that many levels, fallback to absolute</span>
                                 <span class="n">module_path</span> <span class="o">=</span> <span class="n">module_path</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
 
                 <span class="k">try</span><span class="p">:</span>
@@ -152,7 +153,6 @@
                     <span class="n">target_function</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">target_module</span><span class="p">,</span> <span class="n">function_name</span><span class="p">)</span>
                     <span class="k">return</span> <span class="n">target_function</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="c1"># Fallback to original function if forwarding fails</span>
                     <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">&quot;Failed to forward </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">forward_to</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">. &quot;</span>
                         <span class="sa">f</span><span class="s2">&quot;Using original deprecated implementation.&quot;</span><span class="p">,</span>
@@ -161,17 +161,12 @@
                     <span class="p">)</span>
                     <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-            <span class="c1"># Auto-generate docstring for forwarding wrapper with target function&#39;s docstring</span>
             <span class="n">original_name</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__name__</span>
             <span class="n">new_location</span> <span class="o">=</span> <span class="n">forward_to</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;..&quot;</span><span class="p">,</span> <span class="s2">&quot;scitex.&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
 
-            <span class="c1"># Try to get the target function&#39;s docstring</span>
             <span class="n">target_docstring</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="c1"># Get the same target we&#39;ll forward to</span>
                 <span class="n">target_module_path</span><span class="p">,</span> <span class="n">target_function_name</span> <span class="o">=</span> <span class="n">forward_to</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-
-                <span class="c1"># Handle relative imports for docstring retrieval</span>
                 <span class="k">if</span> <span class="n">target_module_path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;..&quot;</span><span class="p">):</span>
                     <span class="n">func_module</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__module__</span>
                     <span class="k">if</span> <span class="n">func_module</span><span class="p">:</span>
@@ -182,7 +177,6 @@
                                 <span class="n">level_count</span> <span class="o">+=</span> <span class="mi">1</span>
                             <span class="k">else</span><span class="p">:</span>
                                 <span class="k">break</span>
-
                         <span class="k">if</span> <span class="n">level_count</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                             <span class="n">base_package_parts</span> <span class="o">=</span> <span class="n">package_parts</span><span class="p">[:</span><span class="o">-</span><span class="n">level_count</span><span class="p">]</span>
                             <span class="k">if</span> <span class="n">base_package_parts</span><span class="p">:</span>
@@ -195,74 +189,37 @@
                                 <span class="p">)</span>
                             <span class="k">else</span><span class="p">:</span>
                                 <span class="n">target_module_path</span> <span class="o">=</span> <span class="n">target_module_path</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
-
                 <span class="n">target_module</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">target_module_path</span><span class="p">)</span>
                 <span class="n">target_function</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">target_module</span><span class="p">,</span> <span class="n">target_function_name</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">target_function</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">:</span>
                     <span class="n">target_docstring</span> <span class="o">=</span> <span class="n">target_function</span><span class="o">.</span><span class="vm">__doc__</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
             <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
-                <span class="k">pass</span>  <span class="c1"># Fall back to basic docstring if target can&#39;t be imported</span>
+                <span class="k">pass</span>
 
-            <span class="c1"># Create comprehensive docstring combining deprecation notice with target docs</span>
             <span class="k">if</span> <span class="n">target_docstring</span><span class="p">:</span>
-                <span class="n">forwarding_docstring</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;**DEPRECATED: Use </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2"> instead**</span>
-
-<span class="si">{</span><span class="n">target_docstring</span><span class="si">}</span>
-
-<span class="s2">Deprecation Notice</span>
-<span class="s2">------------------</span>
-<span class="s2">This function is deprecated and will be removed in a future version.</span>
-<span class="s2">Use `</span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2">` instead. This wrapper forwards all calls to the new function</span>
-<span class="s2">while displaying a deprecation warning.</span>
-
-<span class="s2">Parameters</span>
-<span class="s2">----------</span>
-<span class="s2">*args : tuple</span>
-<span class="s2">    Positional arguments passed to </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-<span class="s2">**kwargs : dict</span>
-<span class="s2">    Keyword arguments passed to </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-
-<span class="s2">Returns</span>
-<span class="s2">-------</span>
-<span class="s2">Any</span>
-<span class="s2">    Same return value as </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-
-<span class="s2">Warns</span>
-<span class="s2">-----</span>
-<span class="s2">DeprecationWarning</span>
-<span class="s2">    Always warns that this function is deprecated</span>
-<span class="s2">&quot;&quot;&quot;</span>
+                <span class="n">forwarding_docstring</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;**DEPRECATED: Use </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2"> instead**</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">target_docstring</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Deprecation Notice</span><span class="se">\n</span><span class="s2">------------------</span><span class="se">\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;This function is deprecated and will be removed in a future &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;version. Use `</span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2">` instead. This wrapper forwards &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;all calls to the new function while displaying a deprecation &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;warning.&quot;</span>
+                <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Fallback if target docstring unavailable</span>
-                <span class="n">forwarding_docstring</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;**DEPRECATED: Use </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2"> instead**</span>
+                <span class="n">forwarding_docstring</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;**DEPRECATED: Use </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2"> instead**</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Backward-compat shim for </span><span class="si">{</span><span class="n">original_name</span><span class="si">}</span><span class="s2">(). Forwards all &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;calls to </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span><span class="s2"> while displaying a deprecation &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;warning.&quot;</span>
+                <span class="p">)</span>
+            <span class="n">_forwarding_wrapper</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">forwarding_docstring</span>
+            <span class="k">return</span> <span class="n">_forwarding_wrapper</span>
 
-<span class="s2">This function provides backward compatibility for existing code that uses</span>
-<span class="si">{</span><span class="n">original_name</span><span class="si">}</span><span class="s2">(). It forwards all calls to the new </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-<span class="s2">function while displaying a deprecation warning.</span>
-
-<span class="s2">Parameters</span>
-<span class="s2">----------</span>
-<span class="s2">*args : tuple</span>
-<span class="s2">    Positional arguments passed to </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-<span class="s2">**kwargs : dict</span>
-<span class="s2">    Keyword arguments passed to </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-
-<span class="s2">Returns</span>
-<span class="s2">-------</span>
-<span class="s2">Any</span>
-<span class="s2">    Same return value as </span><span class="si">{</span><span class="n">new_location</span><span class="si">}</span>
-
-<span class="s2">Warns</span>
-<span class="s2">-----</span>
-<span class="s2">DeprecationWarning</span>
-<span class="s2">    Always warns that this function is deprecated</span>
-<span class="s2">&quot;&quot;&quot;</span>
-            <span class="n">new_func</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">forwarding_docstring</span>
-            <span class="k">return</span> <span class="n">new_func</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Original behavior for non-forwarding deprecation</span>
+            <span class="c1"># No forwarding: just emit the warning then call original.</span>
             <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
-            <span class="k">def</span><span class="w"> </span><span class="nf">new_func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">_warning_wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is deprecated: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
                     <span class="ne">DeprecationWarning</span><span class="p">,</span>
@@ -270,11 +227,61 @@
                 <span class="p">)</span>
                 <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-            <span class="k">return</span> <span class="n">new_func</span>
+            <span class="k">return</span> <span class="n">_warning_wrapper</span>
 
     <span class="k">return</span> <span class="n">decorator</span></div>
 
 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deprecated: Use scitex.notify.alert() instead.</span>
+
+<span class="sd">    In standalone mode, this only emits a deprecation warning.</span>
+<span class="sd">    The actual notification requires scitex.notify to be installed.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">&quot;scitex.compat.notify is deprecated. Use scitex.notify.alert instead.&quot;</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex.notify</span><span class="w"> </span><span class="kn">import</span> <span class="n">alert</span>
+
+        <span class="k">return</span> <span class="n">alert</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">&quot;scitex.notify is not installed. Notification not sent.&quot;</span><span class="p">,</span>
+            <span class="ne">RuntimeWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">notify_async</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deprecated: Use scitex.notify.alert_async() instead.</span>
+
+<span class="sd">    In standalone mode, this only emits a deprecation warning.</span>
+<span class="sd">    The actual notification requires scitex.notify to be installed.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">&quot;scitex.compat.notify_async is deprecated. Use scitex.notify.alert_async instead.&quot;</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex.notify</span><span class="w"> </span><span class="kn">import</span> <span class="n">alert_async</span>
+
+        <span class="k">return</span> <span class="k">await</span> <span class="n">alert_async</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">&quot;scitex.notify is not installed. Notification not sent.&quot;</span><span class="p">,</span>
+            <span class="ne">RuntimeWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;deprecated&quot;</span><span class="p">,</span> <span class="s2">&quot;notify&quot;</span><span class="p">,</span> <span class="s2">&quot;notify_async&quot;</span><span class="p">]</span>
 
 <span class="c1"># EOF</span>
 </pre></div>

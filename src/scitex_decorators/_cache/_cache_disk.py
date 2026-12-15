@@ -16,20 +16,22 @@ from pathlib import Path
 
 from scitex_config._ecosystem import local_state
 
+from .._runtime._optional_deps import import_joblib_memory
+
 
 def _resolve_cache_dir() -> str:
     """Return cache directory.
 
     Resolution order:
-      1. ``scitex.config.get_paths().function_cache`` if available.
+      1. ``local_state.runtime_path("decorators", "cache")`` — resolves
+         ``$SCITEX_DIR/decorators/runtime/cache`` (defaults to
+         ``~/.scitex/decorators/runtime/cache``).
       2. ``$SCITEX_CACHE_DIR/function_cache`` if set.
       3. ``$SCITEX_DIR/decorators/runtime/cache`` (defaults to
          ``~/.scitex/decorators/runtime/cache``).
     """
     try:
-        from scitex_config import get_paths
-
-        return str(get_paths().function_cache)
+        return str(local_state.runtime_path("decorators", "cache"))
     except Exception:
         env = os.environ.get("SCITEX_CACHE_DIR")
         if env:
@@ -55,7 +57,7 @@ def cache_disk(func):
             return x ** 2
     """
     cache_dir = _resolve_cache_dir()
-    from joblib import Memory as _Memory  # lazy: see todo#442
+    _Memory = import_joblib_memory("cache_disk")  # lazy: see todo#442
 
     memory = _Memory(cache_dir, verbose=0)
 
