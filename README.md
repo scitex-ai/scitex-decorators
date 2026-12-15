@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+    <img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -33,16 +33,13 @@
 | # | Problem | Solution |
 |---|---------|----------|
 | 1 | **Array-type plumbing** — functions that should accept numpy / torch / pandas / xarray end up reimplementing isinstance dispatch + back-conversion every time. | **`@numpy_fn`, `@torch_fn`, `@pandas_fn`, `@xarray_fn`, `@signal_fn`** convert inputs to the named type, run the wrapped function, and restore the caller's original type on the way out. |
-| 2 | **Expensive recomputations** dominate dev cycles; ad-hoc `pickle` caches drift in invalidation and disk layout. | **`@cache_disk` (joblib) / `@cache_disk_async` / `@cache_mem`** give SciTeX-aware disk + memory caching with a documented cache-dir resolution order (`scitex.config` → `$SCITEX_CACHE_DIR` → XDG → `~/.cache`). |
+| 2 | **Expensive recomputations** dominate dev cycles; ad-hoc `pickle` caches drift in invalidation and disk layout. | **`@cache_disk` (joblib) / `@cache_disk_async` / `@cache_mem`** give SciTeX-aware disk + memory caching with a documented cache-dir resolution order (`local_state.runtime_path` → `$SCITEX_CACHE_DIR` → `$SCITEX_DIR/decorators/runtime/cache`). |
 | 3 | **GPU / memory limits** force researchers to hand-batch tensors, often re-deriving the loop per project. | **`@batch_fn` + `@batch_numpy_fn` / `@batch_torch_fn` / `@batch_pandas_fn`** chunk inputs through the wrapped function and reassemble outputs; compose cleanly with the `@*_fn` converters. |
 
 ## Installation
 
 ```bash
-pip install scitex-decorators              # core (numpy only)
-pip install "scitex-decorators[caching]"   # + joblib for cache_disk
-pip install "scitex-decorators[torch]"     # + torch_fn / batch_torch_fn
-pip install "scitex-decorators[all]"       # everything
+pip install "scitex-decorators[all]"
 ```
 
 ## Architecture
@@ -68,6 +65,14 @@ Each `@<type>_fn` decorator converts inputs to the named type, calls the
 wrapped function, then converts back to the caller's original type. The
 diagram above shows how `_combined.py`, `_auto_order.py`, and the
 caching/timeout decorators compose around the converter family.
+
+> **`@deprecated` lives upstream.** `scitex_decorators.deprecated` is a
+> thin re-export of [`scitex_compat.deprecated`](https://github.com/ywatanabe1989/scitex-compat).
+> The implementation moved there because scitex-compat is dependency-free
+> stdlib, so Layer 0 leaves can use `@deprecated` without pulling numpy.
+> The public surface here is unchanged — `from scitex_decorators import
+> deprecated` keeps working. See [ADR-0001](docs/adr/0001-thin-reexport-of-deprecated.md)
+> for the contract and the SSOT rationale.
 
 ## Quick Start
 
@@ -123,12 +128,15 @@ dec.is_torch(x) ; dec.is_cuda(x)
 
 `cache_disk` / `cache_disk_async` resolve the cache dir in this order:
 
-1. `scitex.config.get_paths().function_cache` (only if scitex is installed)
+1. `local_state.runtime_path("decorators", "cache")` — resolves to
+   `$SCITEX_DIR/decorators/runtime/cache` (defaults to
+   `~/.scitex/decorators/runtime/cache`).
 2. `${SCITEX_CACHE_DIR}/function_cache`
-3. `${XDG_CACHE_HOME}/scitex-decorators/function_cache`
-4. `~/.cache/scitex-decorators/function_cache`
+3. `$SCITEX_DIR/decorators/runtime/cache` (defaults to
+   `~/.scitex/decorators/runtime/cache`)
 
-So the package works without the umbrella scitex installed.
+So the cache lives under the package's own runtime directory, and the
+package works without the umbrella scitex installed.
 
 ## Demo
 
