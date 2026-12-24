@@ -238,13 +238,13 @@ class TestBatchFn:
         calls = []
 
         @batch_fn
-        def fail(x):
+        def broken(x):
             calls.append(len(x))
             raise ValueError("the real reason")
 
         # Act
         with contextlib.suppress(ValueError):
-            fail(np.arange(3))
+            broken(np.arange(3))
         # Assert
         assert calls == [3]
 
