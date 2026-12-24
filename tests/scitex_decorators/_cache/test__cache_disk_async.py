@@ -206,4 +206,40 @@ if __name__ == "__main__":
 
     pytest.main([os.path.abspath(__file__)])
 
+
+# ---------------------------------------------------------------------------
+# Every function has its own results
+# ---------------------------------------------------------------------------
+def test_cache_disk_async_never_returns_the_result_of_another_function():
+    # Arrange
+    @cache_disk_async
+    async def double_the_value(x):
+        return x * 2
+
+    @cache_disk_async
+    async def square_the_value(x):
+        return x**2
+
+    asyncio.run(double_the_value(10))
+    # Act
+    result = asyncio.run(square_the_value(10))
+    # Assert
+    assert result == 100
+
+
+def _edited(factor):
+    scope = {}
+    exec(f"async def edited_function(x):\n    return x * {factor}\n", scope)
+    return cache_disk_async(scope["edited_function"])
+
+
+def test_cache_disk_async_computes_again_after_the_function_was_edited():
+    # Arrange
+    asyncio.run(_edited(2)(10))
+    # Act
+    result = asyncio.run(_edited(3)(10))
+    # Assert
+    assert result == 30
+
+
 # EOF

@@ -3,7 +3,9 @@
 # Timestamp: "2025-05-01 09:18:26 (ywatanabe)"
 # File: /home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_batch_fn.py
 # ----------------------------------------
+import inspect
 import os
+import sys
 
 __FILE__ = "./src/scitex/decorators/_batch_fn.py"
 __DIR__ = os.path.dirname(__FILE__)
@@ -17,10 +19,48 @@ import numpy as np
 from tqdm import tqdm as _tqdm
 
 from ._converters import is_nested_decorator
-from ._runtime._optional_deps import import_torch
+
+
+def _is_tensor(value) -> bool:
+    # A tensor can only exist when torch is imported; plain NumPy work needs no torch.
+    torch = sys.modules.get("torch")
+    return torch is not None and isinstance(value, torch.Tensor)
+
+
+def _to_cpu(value):
+    return value.cpu() if _is_tensor(value) else value
+
+
+def _combine(parts: list, lengths: list):
+    """Join the results of the batches; ``lengths`` are the sizes of the batches."""
+    first = parts[0]
+    if _is_tensor(first) or isinstance(first, np.ndarray):
+        if _is_tensor(first):
+            torch = sys.modules["torch"]
+            stack, join = torch.stack, torch.cat
+        else:
+            stack, join = np.stack, np.concatenate
+        if first.ndim == 0:
+            return stack(parts)
+        if first.ndim == 1 and [len(p) for p in parts] != lengths:
+            # One vector per batch (such as a mean over the items), not one
+            # value per item: a row for each batch.
+            return stack(parts)
+        return join(parts)
+    if isinstance(first, (int, float, np.generic)):
+        return np.array(parts)
+    if isinstance(first, list) and [len(p) for p in parts] == lengths:
+        return [item for part in parts for item in part]
+    return None
 
 
 def batch_fn(func: Callable) -> Callable:
+    # Only pass batch_size if the function accepts it
+    try:
+        takes_batch_size = "batch_size" in inspect.signature(func).parameters
+    except (TypeError, ValueError):
+        takes_batch_size = False
+
     @wraps(func)
     def wrapper(x: _Any, *args: _Any, **kwargs: _Any) -> _Any:
         # Skip batching if in a nested decorator context and batch_size is already set
@@ -30,101 +70,37 @@ def batch_fn(func: Callable) -> Callable:
         # Set the current decorator context
         wrapper._current_decorator = "batch_fn"
 
-        # Mark that batch_fn has been applied
-        if not hasattr(wrapper, "_decorator_order"):
-            wrapper._decorator_order = []
-        wrapper._decorator_order.append("batch_fn")
-
         batch_size = int(kwargs.pop("batch_size", 4))
+        extra = {"batch_size": batch_size} if takes_batch_size else {}
         if len(x) <= batch_size:
-            # Only pass batch_size if the function accepts it
-            import inspect
+            return func(x, *args, **kwargs, **extra)
 
-            try:
-                sig = inspect.signature(func)
-                if "batch_size" in sig.parameters:
-                    return func(x, *args, **kwargs, batch_size=batch_size)
-                else:
-                    return func(x, *args, **kwargs)
-            except:
-                # Fallback for wrapped functions
-                return func(x, *args, **kwargs)
-
-        n_batches = (len(x) + batch_size - 1) // batch_size
-        results = []
-
-        for i_batch in _tqdm(range(n_batches)):
-            start = i_batch * batch_size
-            end = min((i_batch + 1) * batch_size, len(x))
-
-            # Only pass batch_size if the function accepts it
-            import inspect
-
-            try:
-                sig = inspect.signature(func)
-                if "batch_size" in sig.parameters:
-                    batch_result = func(
-                        x[start:end], *args, **kwargs, batch_size=batch_size
-                    )
-                else:
-                    batch_result = func(x[start:end], *args, **kwargs)
-            except:
-                # Fallback for wrapped functions
-                batch_result = func(x[start:end], *args, **kwargs)
-
-            torch = import_torch("batch_fn")
-
-            if isinstance(batch_result, torch.Tensor):
-                batch_result = batch_result.cpu()
-            elif isinstance(batch_result, tuple):
-                batch_result = tuple(
-                    val.cpu() if isinstance(val, torch.Tensor) else val
-                    for val in batch_result
-                )
-
-            results.append(batch_result)
-
-        torch = import_torch("batch_fn")
+        results, lengths = [], []
+        for start in _tqdm(range(0, len(x), batch_size)):
+            batch = x[start : start + batch_size]
+            result = func(batch, *args, **kwargs, **extra)
+            if isinstance(result, tuple):
+                result = tuple(_to_cpu(value) for value in result)
+            results.append(_to_cpu(result))
+            lengths.append(len(batch))
 
         if isinstance(results[0], tuple):
-            n_vars = len(results[0])
-            combined_results = []
-            for i_var in range(n_vars):
-                # Check if this element is stackable (tensor/array) or should be kept as-is
-                first_elem = results[0][i_var]
-                if isinstance(first_elem, (torch.Tensor, np.ndarray)):
-                    # Stack tensors/arrays
-                    if isinstance(first_elem, torch.Tensor):
-                        if first_elem.ndim == 0:
-                            combined = torch.stack([res[i_var] for res in results])
-                        else:
-                            combined = torch.vstack([res[i_var] for res in results])
-                    else:
-                        combined = np.vstack([res[i_var] for res in results])
-                    combined_results.append(combined)
-                else:
-                    # For non-tensor elements (like lists), just take the first one
-                    # (assuming they're all the same across batches)
-                    combined_results.append(first_elem)
-            return tuple(combined_results)
-        elif isinstance(results[0], torch.Tensor):
-            # Check if results are 0-D tensors (scalars)
-            if results[0].ndim == 0:
-                return torch.stack(results)
-            else:
-                return torch.vstack(results)
-        elif isinstance(results[0], np.ndarray):
-            # Handle numpy arrays
-            if results[0].ndim == 0:
-                return np.array(results)
-            else:
-                return np.vstack(results)
-        elif isinstance(results[0], (int, float)):
-            # Handle scalar results
-            return np.array(results) if len(results) > 1 else results[0]
-        else:
-            # For lists and other types
+            combined = []
+            for parts in zip(*results):
+                joined = _combine(list(parts), lengths)
+                # Anything else (a name, a list that is not one entry per item) is
+                # taken from the first batch, assuming that all batches agree.
+                combined.append(parts[0] if joined is None else joined)
+            return tuple(combined)
+        joined = _combine(results, lengths)
+        if joined is not None:
+            return joined
+        if isinstance(results[0], list):
             return sum(results, [])
+        raise TypeError(
+            f"batch_fn cannot join results of type {type(results[0]).__name__}; "
+            "return an array, a number, a list or a tuple of these"
+        )
 
     # Mark as a wrapper for detection
     wrapper._is_wrapper = True
