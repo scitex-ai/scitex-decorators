@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Fix `cache_disk_async` returning the stored result of another function: all async
+  functions shared one place on disk. An edited function is now computed again, too.
+  Results stored before are not used any more.
+- Fix `batch_fn` for one-dimensional results (wrong shape, or an error when the last
+  batch is short), for lists with one entry per item (only the first batch was kept)
+  and for NumPy numbers such as `float32`. A function that raises is called once, not
+  twice, and NumPy work no longer needs torch.
+
 - fix: resolve cache dir under `decorators/runtime/` via `local_state.runtime_path`
 - fix: correct `SciTeX_DIR` → `SCITEX_DIR` env var casing in tests (Linux is case-sensitive)
 - docs: update README cache-dir resolution to match actual code

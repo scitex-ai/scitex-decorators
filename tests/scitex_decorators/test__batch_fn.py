@@ -185,6 +185,68 @@ class TestBatchFn:
         # Assert
         assert labels == ["doubled"]
 
+    @pytest.mark.parametrize("n", [8, 10])
+    def test_batch_fn_keeps_one_dimensional_numpy_results(self, n):
+        """One value per item stays one value per item, also when the last batch is short."""
+        # Arrange
+        double = batch_fn(lambda x: x * 2)
+        data = np.arange(n)
+        # Act
+        result = double(data)
+        # Assert
+        assert np.array_equal(result, data * 2)
+
+    @pytest.mark.parametrize("n", [8, 10])
+    def test_batch_fn_keeps_one_dimensional_torch_results(self, n):
+        # Arrange
+        double = batch_fn(lambda x: x * 2)
+        data = torch.arange(n)
+        # Act
+        result = double(data)
+        # Assert
+        assert torch.equal(result, data * 2)
+
+    def test_batch_fn_gives_one_row_per_batch_for_a_mean_vector(self):
+        """A vector that is not one value per item is one result of the batch."""
+        # Arrange
+        mean = batch_fn(lambda x: x.mean(axis=0))
+        # Act
+        result = mean(np.ones((10, 3)))
+        # Assert
+        assert result.shape == (3, 3)
+
+    def test_batch_fn_keeps_every_label(self):
+        # Arrange
+        label = batch_fn(lambda x: (x, [f"item {int(v)}" for v in x]))
+        # Act
+        _, labels = label(np.arange(10))
+        # Assert
+        assert labels == [f"item {i}" for i in range(10)]
+
+    def test_batch_fn_joins_float32_numbers(self):
+        # Arrange
+        total = batch_fn(lambda x: x.sum())
+        # Act
+        result = total(np.ones(8, dtype=np.float32))
+        # Assert
+        assert np.array_equal(result, [4, 4])
+
+    def test_batch_fn_calls_a_failing_function_once(self):
+        """The function may write files: a failure must not run it again."""
+        # Arrange
+        calls = []
+
+        @batch_fn
+        def fail(x):
+            calls.append(len(x))
+            raise ValueError("the real reason")
+
+        # Act
+        with pytest.raises(ValueError, match="the real reason"):
+            fail(np.arange(3))
+        # Assert
+        assert calls == [3]
+
     def test_batch_fn_with_torch_fn_preserves_2d_tensor_shape(self):
         """Stacking batch_fn over torch_fn for a 2D-preserving function
         must reproduce the unbatched torch result."""
