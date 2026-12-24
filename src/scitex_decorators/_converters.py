@@ -10,6 +10,7 @@ __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
 
 import functools
+import sys
 import warnings
 from typing import Any as _Any
 from typing import Callable, Dict, Tuple, Union
@@ -17,7 +18,7 @@ from typing import Callable, Dict, Tuple, Union
 import numpy as np
 
 from ._runtime._device import default_device
-from ._runtime._optional_deps import import_pandas, import_torch
+from ._runtime._optional_deps import import_torch
 
 """
 Core conversion utilities for handling data type transformations.
@@ -27,6 +28,18 @@ Provides consistent conversion between NumPy, PyTorch, Pandas, and other formats
 
 class ConversionWarning(UserWarning):
     pass
+
+
+def _is_a(data: _Any, library: str, *class_names: str) -> bool:
+    """True if *data* is an instance of one of the classes of *library*.
+
+    An object of a library can only exist when the library is imported, so a
+    library that is not installed is not needed to say no.
+    """
+    module = sys.modules.get(library)
+    return module is not None and isinstance(
+        data, tuple(getattr(module, name) for name in class_names)
+    )
 
 
 # Configure warnings
@@ -110,6 +123,10 @@ def to_torch(
 ) -> _Any:
     """Convert various data types to PyTorch tensors.
 
+    Returns a tuple with one entry per argument, also for a single one:
+    ``(tensor,) = to_torch(x)``. Keyword arguments come back as a dict (as
+    ``(args, kwargs)`` when there are both).
+
     The target device is *device*, else a ``device`` keyword argument, else
     ``default_device()`` -- "cuda" only when this torch build can run on the
     present GPU.
@@ -142,8 +159,6 @@ def to_torch(
 
     def _to_torch(data: _Any) -> _Any:
         """Internal conversion function for various data types."""
-        pd = import_pandas("to_torch")
-
         # Check for None
         if data is None:
             return None
@@ -185,7 +200,7 @@ def to_torch(
                 return converted_items
 
         # Handle pandas types
-        if isinstance(data, (pd.Series, pd.DataFrame)):
+        if _is_a(data, "pandas", "Series", "DataFrame"):
             np_view = data.to_numpy()
             target_dtype = _float_dtype_for(np_view)
             new_data = torch.as_tensor(np_view).squeeze().to(target_dtype)
@@ -237,13 +252,15 @@ def to_torch(
 
 
 def to_numpy(*args: _Any, return_fn: Callable = _return_if, **kwargs: _Any) -> _Any:
-    """Convert various data types to NumPy arrays."""
+    """Convert various data types to NumPy arrays.
+
+    Returns a tuple with one entry per argument, also for a single one:
+    ``(array,) = to_numpy(x)``. Keyword arguments come back as a dict (as
+    ``(args, kwargs)`` when there are both).
+    """
 
     def _to_numpy(data: _Any) -> _Any:
         """Internal conversion function for various data types."""
-        pd = import_pandas("to_numpy")
-        torch = import_torch("to_numpy")
-
         # Check for None
         if data is None:
             return None
@@ -253,11 +270,11 @@ def to_numpy(*args: _Any, return_fn: Callable = _return_if, **kwargs: _Any) -> _
             return data
 
         # Handle pandas types
-        if isinstance(data, (pd.Series, pd.DataFrame)):
+        if _is_a(data, "pandas", "Series", "DataFrame"):
             return data.to_numpy().squeeze()
 
         # Handle torch tensors
-        if isinstance(data, torch.Tensor):
+        if _is_a(data, "torch", "Tensor"):
             return data.detach().cpu().numpy()
 
         # Handle lists and tuples

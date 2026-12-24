@@ -167,6 +167,75 @@ class TestToNumpy:
         assert out == ([1, 2, 3],)
 
 
+def _run_without(libraries, code):
+    """Run *code* in a new interpreter in which *libraries* cannot be imported."""
+    import subprocess
+    import sys
+
+    head = "import sys\n" + "".join(f"sys.modules[{n!r}] = None\n" for n in libraries)
+    done = subprocess.run(
+        [sys.executable, "-c", head + code], capture_output=True, text=True, timeout=120
+    )
+    return done.stdout.strip() or done.stderr
+
+
+def test_numpy_fn_needs_neither_pandas_nor_torch():
+    # Arrange
+    code = (
+        "import numpy as np, scitex_decorators as dec\n"
+        "print(dec.numpy_fn(lambda x: x * 2)(np.array([1.0, 2.0])).tolist())"
+    )
+    # Act
+    output = _run_without(["pandas", "torch", "xarray"], code)
+    # Assert
+    assert output == "[2.0, 4.0]"
+
+
+def test_torch_fn_does_not_need_pandas():
+    # Arrange
+    code = (
+        "import numpy as np, scitex_decorators as dec\n"
+        "print(dec.torch_fn(lambda x: x * 2)(np.array([1.0, 2.0])).tolist())"
+    )
+    # Act
+    output = _run_without(["pandas", "xarray"], code)
+    # Assert
+    assert output == "[2.0, 4.0]"
+
+
+def test_to_numpy_returns_a_tuple_for_one_argument():
+    # Arrange
+    values = [1.0, 2.0]
+    # Act
+    (array,) = to_numpy(values)
+    # Assert
+    assert array.tolist() == values
+
+
+class TensorElsewhere(torch.Tensor):
+    """A real tensor that says that it is on the device "meta", as CUDA is rare."""
+
+    @property
+    def device(self):
+        return torch.device("meta")
+
+
+TensorElsewhere.__name__ = "Tensor"
+
+
+@pytest.mark.parametrize("name", ["numpy_fn", "pandas_fn", "xarray_fn"])
+def test_result_is_on_the_device_of_the_tensor_that_was_given(name):
+    # Arrange
+    import scitex_decorators
+
+    given = torch.ones(2, 2).as_subclass(TensorElsewhere)
+    double = getattr(scitex_decorators, name)(lambda x: x * 2)
+    # Act
+    result = double(given)
+    # Assert
+    assert result.device.type == "meta"
+
+
 if __name__ == "__main__":
     import os
 

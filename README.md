@@ -46,7 +46,7 @@ pip install "scitex-decorators[all]"
 
 ```mermaid
 flowchart LR
-    AO["@auto_order"] --> CV["@*_fn converters"]
+    AO["enable_auto_order()"] --> CV["@*_fn converters"]
     CV --> NP["@numpy_fn"]
     CV --> PD["@pandas_fn"]
     CV --> XR["@xarray_fn"]
@@ -58,7 +58,7 @@ flowchart LR
     DEP["@deprecated"] -.-> NP & PD & TR
     TO["@timeout"] -.-> CV
     NI["@not_implemented"] -.-> CV
-    CO["@combined<br/>(stack of @*_fn)"] --> NP & PD & TR
+    CO["@batch_*_fn<br/>(conversion + batching)"] --> NP & PD & TR
 ```
 
 Each `@<type>_fn` decorator converts inputs to the named type, calls the
@@ -104,12 +104,12 @@ import scitex_decorators as dec
 # Caching (joblib for disk, dict for mem)
 @dec.cache_disk        ; @dec.cache_disk_async    ; @dec.cache_mem
 
-# Batching
+# Batching; the size goes into the call: f(x, batch_size=256)
 @dec.batch_fn          ; @dec.batch_numpy_fn / batch_torch_fn / batch_pandas_fn
 
 # Lifecycle
 @dec.deprecated(reason="…")
-@dec.not_implemented
+@dec.not_implemented       # a call warns and returns None
 @dec.preserve_doc
 @dec.timeout(seconds=10)
 @dec.wrap
@@ -118,7 +118,7 @@ import scitex_decorators as dec
 dec.enable_auto_order() ; dec.disable_auto_order()
 
 # Conversion helpers
-dec.to_numpy(x) ; dec.to_torch(x)
+(array,) = dec.to_numpy(x) ; (tensor,) = dec.to_torch(x)   # one entry per argument
 dec.is_torch(x) ; dec.is_cuda(x)
 ```
 
@@ -150,7 +150,9 @@ flowchart LR
 
 ## Status
 
-Standalone fork of `scitex.decorators`. Zero scitex.* runtime deps. The
+Standalone fork of `scitex.decorators`. It needs four small packages of
+the ecosystem (scitex-config, scitex-dev, scitex-compat, scitex-logging), not
+the umbrella. The
 umbrella package's `scitex.decorators` import path is preserved via a
 `sys.modules`-alias bridge.
 
@@ -158,7 +160,7 @@ umbrella package's `scitex.decorators` import path is preserved via a
 
 `scitex-decorators` is part of [**SciTeX**](https://scitex.ai). Install via
 the umbrella with `pip install scitex[decorators]` to use as
-`scitex.decorators` (Python) or `scitex decorators ...` (CLI).
+`scitex.decorators` (Python). It has no CLI.
 
 >Four Freedoms for Research
 >
