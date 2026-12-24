@@ -68,7 +68,12 @@ ORIGINAL_DECORATORS = {
 
 
 class AutoOrderDecorator:
-    """Decorator that collects and applies decorators in predefined order."""
+    """One of the four ordered decorators, made from its *name*.
+
+    Not a decorator for your functions: ``AutoOrderDecorator("numpy_fn")`` is
+    what ``enable_auto_order()`` puts in the place of ``numpy_fn``. Names are
+    those of ``DECORATOR_PRIORITY``.
+    """
 
     def __init__(self, name: str):
         self.name = name

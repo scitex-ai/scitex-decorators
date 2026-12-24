@@ -15,6 +15,17 @@ versions follow [Semantic Versioning](https://semver.org/).
   and for NumPy numbers such as `float32`. A function that raises is called once, not
   twice, and NumPy work no longer needs torch.
 
+- Fix `numpy_fn` and `to_numpy` in an installation without extras: they needed pandas and torch
+  also for plain NumPy work. `torch_fn` and `to_torch` no longer need pandas.
+- Fix `numpy_fn`, `pandas_fn` and `xarray_fn` for tensors on a GPU: the result comes back on the
+  device of the tensor, not on the CPU.
+- The skill pages, the README and the docstrings match the code: the batch size goes into the call,
+  the arguments of `deprecated`, `enable_auto_order()` in place of `@AutoOrderDecorator`,
+  `not_implemented` warns and does not raise, `to_numpy` returns a tuple, `signal_fn` converts only
+  its first argument.
+- CI: the checks run on GitHub's own machines when the organization variable `CI_CHECKS_RUNS_ON`
+  says so. Releases stay on our runners.
+
 - fix: resolve cache dir under `decorators/runtime/` via `local_state.runtime_path`
 - fix: correct `SciTeX_DIR` → `SCITEX_DIR` env var casing in tests (Linux is case-sensitive)
 - docs: update README cache-dir resolution to match actual code

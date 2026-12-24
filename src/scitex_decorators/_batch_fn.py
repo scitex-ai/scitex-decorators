@@ -55,6 +55,16 @@ def _combine(parts: list, lengths: list):
 
 
 def batch_fn(func: Callable) -> Callable:
+    """Call *func* on slices of its first argument and join the results.
+
+    The size of the slices is given in the call (default 4), not to the
+    decorator::
+
+        @batch_fn
+        def per_item(x): ...
+
+        per_item(x, batch_size=256)
+    """
     # Only pass batch_size if the function accepts it
     try:
         takes_batch_size = "batch_size" in inspect.signature(func).parameters

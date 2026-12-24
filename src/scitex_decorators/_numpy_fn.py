@@ -74,7 +74,7 @@ def numpy_fn(func: Callable) -> Callable:
                 ):
                     torch = import_torch("numpy_fn")
 
-                    return torch.tensor(results)
+                    return torch.tensor(results, device=original_object.device)
                 elif (
                     hasattr(original_object, "__class__")
                     and original_object.__class__.__name__ == "DataFrame"

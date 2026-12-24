@@ -58,9 +58,9 @@ def xarray_fn(func: Callable) -> Callable:
         xr = import_xarray("xarray_fn")
 
         for arg_index, arg in enumerate(converted_args):
-            assert isinstance(
-                arg, xr.DataArray
-            ), f"Argument {arg_index} not converted to DataArray: {type(arg)}"
+            assert isinstance(arg, xr.DataArray), (
+                f"Argument {arg_index} not converted to DataArray: {type(arg)}"
+            )
 
         results = func(*converted_args, **converted_kwargs)
 
@@ -79,7 +79,7 @@ def xarray_fn(func: Callable) -> Callable:
                 ):
                     torch = import_torch("xarray_fn")
 
-                    return torch.tensor(results.values)
+                    return torch.tensor(results.values, device=original_object.device)
                 elif (
                     hasattr(original_object, "__class__")
                     and original_object.__class__.__name__ == "DataFrame"

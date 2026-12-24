@@ -8,23 +8,21 @@ import warnings
 
 def not_implemented(func):
     """
-    Decorator to mark methods as not implemented, issue a warning, and prevent their execution.
+    Decorator to mark methods as not implemented: a call warns and does nothing else.
 
     Arguments:
         func (callable): The function or method to decorate.
 
     Returns:
-        callable: A wrapper function that issues a warning and raises NotImplementedError when called.
+        callable: A wrapper that issues a FutureWarning and returns None. It does not run
+            the function and does not raise.
     """
 
     def wrapper(*args, **kwargs):
-        # Issue a warning before raising the error
         warnings.warn(
             f"Attempt to use unimplemented method: '{func.__name__}'. This method is not yet available.",
             category=FutureWarning,
             stacklevel=2,
         )
-        # # Raise the NotImplementedError
-        # raise NotImplementedError(f"The method '{func.__name__}' is not implemented yet.")
 
     return wrapper

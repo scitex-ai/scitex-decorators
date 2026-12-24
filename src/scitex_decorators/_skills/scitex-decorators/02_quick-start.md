@@ -18,8 +18,9 @@ def kernel(x):
     return x ** 2
 ```
 
-`@torch_fn`, `@pandas_fn`, `@xarray_fn`, `@signal_fn` follow the same
-pattern. Round-trip preserves caller's type and (for torch) device.
+`@torch_fn`, `@pandas_fn`, `@xarray_fn` follow the same pattern;
+`@signal_fn` converts only the first argument, to a torch tensor. The result
+has the type of the first argument and, for a torch tensor, its device.
 
 ## Caching
 
@@ -29,7 +30,7 @@ from scitex_decorators import cache_disk, cache_mem
 @cache_disk     # joblib-backed; survives process restart
 def expensive(x): ...
 
-@cache_mem      # in-process LRU
+@cache_mem      # in-process, without a size limit
 def hot_path(x): ...
 ```
 
@@ -38,12 +39,15 @@ def hot_path(x): ...
 ```python
 from scitex_decorators import batch_fn, batch_torch_fn
 
-@batch_fn(batch_size=256)
+@batch_fn
 def per_item(x): ...
 
-@batch_torch_fn(batch_size=64)
+@batch_torch_fn
 def gpu_item(x):           # batching + numpy↔torch composed
     ...
+
+per_item(x, batch_size=256)    # the size goes into the call; default 4
+gpu_item(x, batch_size=64)
 ```
 
 ## Lifecycle
@@ -51,8 +55,11 @@ def gpu_item(x):           # batching + numpy↔torch composed
 ```python
 from scitex_decorators import deprecated, not_implemented, timeout
 
-@deprecated(reason="renamed", version="2.0", replacement="new_fn")
+@deprecated(reason="renamed to new_fn")
 def old_fn(x): ...
+
+@not_implemented           # a call warns and returns None
+def planned(x): ...
 
 @timeout(seconds=10)
 def maybe_slow(x): ...
@@ -61,15 +68,17 @@ def maybe_slow(x): ...
 ## Auto-order to skip stacking surprises
 
 ```python
-from scitex_decorators import AutoOrderDecorator
+import scitex_decorators as dec
 
-@AutoOrderDecorator                # picks canonical decorator order
-@cache_disk
-@numpy_fn
+dec.enable_auto_order()
+
+@dec.numpy_fn              # the same as @dec.batch_fn above @dec.numpy_fn
+@dec.batch_fn
 def f(x): ...
 ```
 
-See SKILL.md "Pitfalls" for why this matters.
+It orders `numpy_fn`, `torch_fn`, `pandas_fn` and `batch_fn`, not the caches:
+put `@numpy_fn` above `@cache_disk` yourself (see SKILL.md "Pitfalls").
 
 ## Next
 

@@ -110,7 +110,7 @@ def pandas_fn(func: Callable) -> Callable:
                 ):
                     torch = import_torch("pandas_fn")
 
-                    return torch.tensor(results.values)
+                    return torch.tensor(results.values, device=original_object.device)
                 elif isinstance(original_object, pd.Series):
                     return (
                         pd.Series(results.iloc[:, 0])
