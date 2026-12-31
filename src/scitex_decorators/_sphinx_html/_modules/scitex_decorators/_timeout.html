@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._timeout &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._timeout &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,54 +75,85 @@
   <h1>Source code for scitex_decorators._timeout</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-11-07 05:58:41 (ywatanabe)&quot;</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/decorators/_timeout.py</span>
 
-<span class="c1">#!./env/bin/python3</span>
-<span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-04-23 19:11:33&quot;</span>
-<span class="c1"># Author: Yusuke Watanabe (ywatanabe@scitex.ai)</span>
+<span class="sd">"""Run a function in a child process and give up after a wall-clock budget."""</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">This script does XYZ.</span>
-<span class="sd">&quot;&quot;&quot;</span>
-
-<span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">Imports</span>
-<span class="sd">&quot;&quot;&quot;</span>
-
-
-<span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">Config</span>
-<span class="sd">&quot;&quot;&quot;</span>
-<span class="c1"># CONFIG = scitex.gen.load_configs()</span>
-
-<span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">Functions &amp; Classes</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">queue</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Process</span><span class="p">,</span> <span class="n">Queue</span>
+
+<span class="c1"># How often the parent re-checks whether the child is still alive while it</span>
+<span class="c1"># waits for the result. Small enough that a child that dies early is noticed</span>
+<span class="c1"># promptly, large enough not to spin.</span>
+<span class="n">_POLL_INTERVAL_S</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_and_report</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">result_queue</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Child-process body: run ``func`` and report its outcome on the queue."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"ok"</span><span class="p">,</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)))</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - re-raised in the parent</span>
+        <span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">exc</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="timeout">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.timeout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">timeout</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">error_message</span><span class="o">=</span><span class="s2">&quot;Timeout&quot;</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">timeout</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">error_message</span><span class="o">=</span><span class="s2">"Timeout"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raise ``TimeoutError(error_message)`` if the call exceeds ``seconds``.</span>
+
+<span class="sd">    The wrapped function runs in a child process. Its return value is</span>
+<span class="sd">    returned; an exception it raises is re-raised in the caller. A child that</span>
+<span class="sd">    dies without reporting (killed, crashed, unpicklable exception) raises</span>
+<span class="sd">    ``RuntimeError`` naming its exit code instead of blocking forever.</span>
+<span class="sd">    """</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-            <span class="k">def</span><span class="w"> </span><span class="nf">queue_wrapper</span><span class="p">(</span><span class="n">queue</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">):</span>
-                <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-                <span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-
-            <span class="n">queue</span> <span class="o">=</span> <span class="n">Queue</span><span class="p">()</span>
-            <span class="n">args_for_process</span> <span class="o">=</span> <span class="p">(</span><span class="n">queue</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
-            <span class="n">process</span> <span class="o">=</span> <span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">queue_wrapper</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args_for_process</span><span class="p">)</span>
+            <span class="n">result_queue</span> <span class="o">=</span> <span class="n">Queue</span><span class="p">()</span>
+            <span class="n">process</span> <span class="o">=</span> <span class="n">Process</span><span class="p">(</span>
+                <span class="n">target</span><span class="o">=</span><span class="n">_run_and_report</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">result_queue</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+            <span class="p">)</span>
             <span class="n">process</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-            <span class="n">process</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">seconds</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="n">process</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
-                <span class="n">process</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
-                <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+            <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">seconds</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># The child must flush its queued result before it can exit.</span>
+                <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                    <span class="n">remaining</span> <span class="o">=</span> <span class="n">deadline</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="n">remaining</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">status</span><span class="p">,</span> <span class="n">payload</span> <span class="o">=</span> <span class="n">result_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+                            <span class="n">timeout</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">_POLL_INTERVAL_S</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)</span>
+                        <span class="p">)</span>
+                        <span class="k">break</span>
+                    <span class="k">except</span> <span class="n">_queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">process</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+                            <span class="k">continue</span>
+                        <span class="k">try</span><span class="p">:</span>
+                            <span class="n">status</span><span class="p">,</span> <span class="n">payload</span> <span class="o">=</span> <span class="n">result_queue</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">()</span>
+                            <span class="k">break</span>
+                        <span class="k">except</span> <span class="n">_queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">func</span><span class="p">,</span><span class="w"> </span><span class="s1">'__name__'</span><span class="p">,</span><span class="w"> </span><span class="n">func</span><span class="p">)</span><span class="si">!s}</span><span class="s2"> exited with "</span>
+                                <span class="sa">f</span><span class="s2">"code </span><span class="si">{</span><span class="n">process</span><span class="o">.</span><span class="n">exitcode</span><span class="si">}</span><span class="s2"> without returning a result"</span>
+                            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+                <span class="c1"># The child may still have non-daemon threads after reporting.</span>
+                <span class="n">process</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">deadline</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()))</span>
+                <span class="k">if</span> <span class="n">process</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+                    <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">process</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+                    <span class="n">process</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+                    <span class="n">process</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+                <span class="n">process</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="n">result_queue</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">payload</span>
+            <span class="k">return</span> <span class="n">payload</span>
 
         <span class="k">return</span> <span class="n">wrapper</span>
 

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-04-30 16:25:56 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/tests/scitex/decorators/test__xarray_fn.py
 # ----------------------------------------
 import os
 

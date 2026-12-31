@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._combined &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._combined &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,15 +75,14 @@
   <h1>Source code for scitex_decorators._combined</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2025-06-01 10:20:00 (ywatanabe)&quot;</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/decorators/_combined.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Combined decorators with predefined application order to reduce complexity.</span>
 
 <span class="sd">The order is always: type conversion → batch processing</span>
 <span class="sd">This ensures consistent behavior and reduces unexpected interactions.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
@@ -96,7 +96,7 @@
 <div class="viewcode-block" id="torch_batch_fn">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.torch_batch_fn">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">torch_batch_fn</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Combined decorator: torch_fn → batch_fn.</span>
 
 <span class="sd">    Converts inputs to torch tensors, then processes in batches.</span>
@@ -107,7 +107,7 @@
 <span class="sd">    &gt;&gt;&gt; @torch_batch_fn</span>
 <span class="sd">    ... def process_data(x, dim=None):</span>
 <span class="sd">    ...     return x.mean(dim=dim)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
     <span class="nd">@torch_fn</span>
@@ -122,7 +122,7 @@
 <div class="viewcode-block" id="numpy_batch_fn">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.numpy_batch_fn">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">numpy_batch_fn</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Combined decorator: numpy_fn → batch_fn.</span>
 
 <span class="sd">    Converts inputs to numpy arrays, then processes in batches.</span>
@@ -133,7 +133,7 @@
 <span class="sd">    &gt;&gt;&gt; @numpy_batch_fn</span>
 <span class="sd">    ... def process_data(x, axis=None):</span>
 <span class="sd">    ...     return np.mean(x, axis=axis)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
     <span class="nd">@numpy_fn</span>
@@ -148,7 +148,7 @@
 <div class="viewcode-block" id="pandas_batch_fn">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.pandas_batch_fn">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">pandas_batch_fn</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Combined decorator: pandas_fn → batch_fn.</span>
 
 <span class="sd">    Converts inputs to pandas DataFrames, then processes in batches.</span>
@@ -159,7 +159,7 @@
 <span class="sd">    &gt;&gt;&gt; @pandas_batch_fn</span>
 <span class="sd">    ... def process_data(df):</span>
 <span class="sd">    ...     return df.describe()</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
     <span class="nd">@pandas_fn</span>
@@ -178,12 +178,12 @@
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;torch_batch_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;numpy_batch_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;pandas_batch_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;batch_torch_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;batch_numpy_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;batch_pandas_fn&quot;</span><span class="p">,</span>
+    <span class="s2">"torch_batch_fn"</span><span class="p">,</span>
+    <span class="s2">"numpy_batch_fn"</span><span class="p">,</span>
+    <span class="s2">"pandas_batch_fn"</span><span class="p">,</span>
+    <span class="s2">"batch_torch_fn"</span><span class="p">,</span>
+    <span class="s2">"batch_numpy_fn"</span><span class="p">,</span>
+    <span class="s2">"batch_pandas_fn"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

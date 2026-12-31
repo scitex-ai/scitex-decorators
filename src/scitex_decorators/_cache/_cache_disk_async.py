@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-12-09 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/decorators/_cache_disk_async.py
 # ----------------------------------------
 from __future__ import annotations
 

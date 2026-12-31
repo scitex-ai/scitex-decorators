@@ -41,7 +41,7 @@ python -c "from scitex_decorators import numpy_fn, batch_fn, deprecated, timeout
 ## Editable install (development)
 
 ```bash
-git clone https://github.com/ywatanabe1989/scitex-decorators
+git clone https://github.com/scitex-ai/scitex-decorators
 cd scitex-decorators
 pip install -e '.[dev]'
 ```

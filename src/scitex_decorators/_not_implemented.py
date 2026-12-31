@@ -1,7 +1,5 @@
 #!./env/bin/python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-06-07 22:16:25 (ywatanabe)"
-# /home/ywatanabe/proj/scitex/src/scitex/gen/_not_implemented.py
 
 import warnings
 

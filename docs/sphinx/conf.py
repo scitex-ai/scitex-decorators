@@ -7,12 +7,12 @@ sys.path.insert(0, os.path.abspath("../../src"))
 
 project = "scitex-decorators"
 copyright = "2026, Yusuke Watanabe"
-author = "Yusuke Watanabe"
+author = "SciTeX"
 
 try:
     from scitex_decorators import __version__ as release
 except ImportError:
-    release = "0.1.0"
+    release = "0.2.0"
 
 extensions = [
     "sphinx.ext.autodoc",

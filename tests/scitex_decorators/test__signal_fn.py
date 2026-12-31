@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-06-03 07:47:00 (ywatanabe)"
 # File: ./tests/scitex/decorators/test__signal_fn.py
 
 import numpy as np

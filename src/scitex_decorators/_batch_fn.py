@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-05-01 09:18:26 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_batch_fn.py
 # ----------------------------------------
 import inspect
 import os
@@ -81,6 +79,8 @@ def batch_fn(func: Callable) -> Callable:
         wrapper._current_decorator = "batch_fn"
 
         batch_size = int(kwargs.pop("batch_size", 4))
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
         extra = {"batch_size": batch_size} if takes_batch_size else {}
         if len(x) <= batch_size:
             return func(x, *args, **kwargs, **extra)
