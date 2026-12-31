@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-04-30 15:44:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_pandas_fn.py
 # ----------------------------------------
 import os
 
 __FILE__ = "./src/scitex/decorators/_pandas_fn.py"
 __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
-
-THIS_FILE = "/home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_pandas_fn.py"
 
 from functools import wraps
 from typing import Any as _Any

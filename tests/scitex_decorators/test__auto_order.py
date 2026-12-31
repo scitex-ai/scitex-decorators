@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2025-06-01 10:45:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/decorators/test__auto_order.py
 
 """Test auto-ordering decorator system"""

@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._cache._cache_disk &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._cache._cache_disk &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,14 +75,12 @@
   <h1>Source code for scitex_decorators._cache._cache_disk</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-12-09 (ywatanabe)&quot;</span>
-<span class="c1"># File: /home/ywatanabe/proj/scitex-code/src/scitex/decorators/_cache_disk.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
-<span class="n">__FILE__</span> <span class="o">=</span> <span class="s2">&quot;./src/scitex/decorators/_cache_disk.py&quot;</span>
+<span class="n">__FILE__</span> <span class="o">=</span> <span class="s2">"./src/scitex/decorators/_cache_disk.py"</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
 <span class="c1"># ----------------------------------------</span>
 
@@ -90,38 +89,40 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_config._ecosystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_state</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._runtime._optional_deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_joblib_memory</span>
+
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_cache_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return cache directory.</span>
+<span class="w">    </span><span class="sd">"""Return cache directory.</span>
 
 <span class="sd">    Resolution order:</span>
-<span class="sd">      1. ``local_state.runtime_path(&quot;decorators&quot;, &quot;cache&quot;)`` — resolves</span>
+<span class="sd">      1. ``local_state.runtime_path("decorators", "cache")`` — resolves</span>
 <span class="sd">         ``$SCITEX_DIR/decorators/runtime/cache`` (defaults to</span>
 <span class="sd">         ``~/.scitex/decorators/runtime/cache``).</span>
 <span class="sd">      2. ``$SCITEX_CACHE_DIR/function_cache`` if set.</span>
 <span class="sd">      3. ``$SCITEX_DIR/decorators/runtime/cache`` (defaults to</span>
 <span class="sd">         ``~/.scitex/decorators/runtime/cache``).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">local_state</span><span class="o">.</span><span class="n">runtime_path</span><span class="p">(</span><span class="s2">&quot;decorators&quot;</span><span class="p">,</span> <span class="s2">&quot;cache&quot;</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">local_state</span><span class="o">.</span><span class="n">runtime_path</span><span class="p">(</span><span class="s2">"decorators"</span><span class="p">,</span> <span class="s2">"cache"</span><span class="p">))</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-        <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SCITEX_CACHE_DIR&quot;</span><span class="p">)</span>
+        <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SCITEX_CACHE_DIR"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">env</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">env</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;function_cache&quot;</span><span class="p">)</span>
-        <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SCITEX_DIR&quot;</span><span class="p">,</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;.scitex&quot;</span><span class="p">))</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;decorators&quot;</span> <span class="o">/</span> <span class="s2">&quot;runtime&quot;</span> <span class="o">/</span> <span class="s2">&quot;cache&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">env</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"function_cache"</span><span class="p">)</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SCITEX_DIR"</span><span class="p">,</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".scitex"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">"decorators"</span> <span class="o">/</span> <span class="s2">"runtime"</span> <span class="o">/</span> <span class="s2">"cache"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="cache_disk">
 <a class="viewcode-back" href="../../../api.html#scitex_decorators.cache_disk">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">cache_disk</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Disk caching decorator that uses joblib.Memory.</span>
+<span class="w">    </span><span class="sd">"""Disk caching decorator that uses joblib.Memory.</span>
 
 <span class="sd">    joblib is lazy-imported to keep ``import scitex.decorators`` (and the</span>
 <span class="sd">    transitive ``import scitex.io`` chain) usable on venvs without joblib</span>
 <span class="sd">    installed. Without lazy-import, the eager ``from joblib import Memory``</span>
-<span class="sd">    raised ``ModuleNotFoundError: No module named &#39;joblib&#39;`` at import</span>
-<span class="sd">    time and broke any caller of scitex.io that didn&#39;t need caching at</span>
+<span class="sd">    raised ``ModuleNotFoundError: No module named 'joblib'`` at import</span>
+<span class="sd">    time and broke any caller of scitex.io that didn't need caching at</span>
 <span class="sd">    all (todo#442, same class as #441 / #279).</span>
 
 <span class="sd">    Usage::</span>
@@ -129,9 +130,9 @@
 <span class="sd">        @cache_disk</span>
 <span class="sd">        def expensive_function(x):</span>
 <span class="sd">            return x ** 2</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">cache_dir</span> <span class="o">=</span> <span class="n">_resolve_cache_dir</span><span class="p">()</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">joblib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Memory</span> <span class="k">as</span> <span class="n">_Memory</span>  <span class="c1"># lazy: see todo#442</span>
+    <span class="n">_Memory</span> <span class="o">=</span> <span class="n">import_joblib_memory</span><span class="p">(</span><span class="s2">"cache_disk"</span><span class="p">)</span>  <span class="c1"># lazy: see todo#442</span>
 
     <span class="n">memory</span> <span class="o">=</span> <span class="n">_Memory</span><span class="p">(</span><span class="n">cache_dir</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 

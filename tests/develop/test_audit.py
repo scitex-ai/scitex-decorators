@@ -5,6 +5,7 @@ after upgrading scitex-dev to refresh any pin in [dev].
 """
 
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -16,8 +17,9 @@ import pytest
 def test_audit_all_completes_without_violations():
     # Arrange
     from scitex_dev.testing import audit_all_for_package
+    project = Path(__file__).resolve().parents[2]
     # Act
-    audit_all_for_package('scitex-decorators')
+    audit_all_for_package("scitex-decorators", path=project)
     completed = True
     # Assert
     assert completed

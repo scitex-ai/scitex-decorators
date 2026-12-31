@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._auto_order &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._auto_order &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,10 +75,9 @@
   <h1>Source code for scitex_decorators._auto_order</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2025-06-01 10:30:00 (ywatanabe)&quot;</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/decorators/_auto_order.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Auto-ordering decorator system that enforces predefined order regardless of</span>
 <span class="sd">how decorators are written in code.</span>
 
@@ -100,17 +100,19 @@
 <span class="sd">...     return x.mean()</span>
 <span class="sd">&gt;&gt;&gt;</span>
 <span class="sd">&gt;&gt;&gt; @torch_fn</span>
-<span class="sd">&gt;&gt;&gt; @batch_fn  # Order doesn&#39;t matter!</span>
+<span class="sd">&gt;&gt;&gt; @batch_fn  # Order doesn't matter!</span>
 <span class="sd">&gt;&gt;&gt; def func2(x):</span>
 <span class="sd">...     return x.mean()</span>
 
 <span class="sd">The auto-ordering system eliminates decorator ordering complexity and</span>
 <span class="sd">prevents common errors from incorrect decorator stacking.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._batch_fn</span><span class="w"> </span><span class="kn">import</span> <span class="n">batch_fn</span> <span class="k">as</span> <span class="n">_orig_batch_fn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._numpy_fn</span><span class="w"> </span><span class="kn">import</span> <span class="n">numpy_fn</span> <span class="k">as</span> <span class="n">_orig_numpy_fn</span>
@@ -119,27 +121,35 @@
 <span class="c1"># Import original decorators</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._torch_fn</span><span class="w"> </span><span class="kn">import</span> <span class="n">torch_fn</span> <span class="k">as</span> <span class="n">_orig_torch_fn</span>
 
+<span class="c1"># Human-facing status lines from enable/disable_auto_order go to stdout.</span>
+<span class="n">_console</span> <span class="o">=</span> <span class="n">slogging</span><span class="o">.</span><span class="n">getConsole</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
 <span class="c1"># Decorator priority (higher = inner/applied first)</span>
 <span class="n">DECORATOR_PRIORITY</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;torch_fn&quot;</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
-    <span class="s2">&quot;numpy_fn&quot;</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
-    <span class="s2">&quot;pandas_fn&quot;</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
-    <span class="s2">&quot;batch_fn&quot;</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s2">"torch_fn"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"numpy_fn"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"pandas_fn"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"batch_fn"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="c1"># Original decorator mapping</span>
 <span class="n">ORIGINAL_DECORATORS</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;torch_fn&quot;</span><span class="p">:</span> <span class="n">_orig_torch_fn</span><span class="p">,</span>
-    <span class="s2">&quot;numpy_fn&quot;</span><span class="p">:</span> <span class="n">_orig_numpy_fn</span><span class="p">,</span>
-    <span class="s2">&quot;pandas_fn&quot;</span><span class="p">:</span> <span class="n">_orig_pandas_fn</span><span class="p">,</span>
-    <span class="s2">&quot;batch_fn&quot;</span><span class="p">:</span> <span class="n">_orig_batch_fn</span><span class="p">,</span>
+    <span class="s2">"torch_fn"</span><span class="p">:</span> <span class="n">_orig_torch_fn</span><span class="p">,</span>
+    <span class="s2">"numpy_fn"</span><span class="p">:</span> <span class="n">_orig_numpy_fn</span><span class="p">,</span>
+    <span class="s2">"pandas_fn"</span><span class="p">:</span> <span class="n">_orig_pandas_fn</span><span class="p">,</span>
+    <span class="s2">"batch_fn"</span><span class="p">:</span> <span class="n">_orig_batch_fn</span><span class="p">,</span>
 <span class="p">}</span>
 
 
 <div class="viewcode-block" id="AutoOrderDecorator">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.AutoOrderDecorator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AutoOrderDecorator</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decorator that collects and applies decorators in predefined order.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""One of the four ordered decorators, made from its *name*.</span>
+
+<span class="sd">    Not a decorator for your functions: ``AutoOrderDecorator("numpy_fn")`` is</span>
+<span class="sd">    what ``enable_auto_order()`` puts in the place of ``numpy_fn``. Names are</span>
+<span class="sd">    those of ``DECORATOR_PRIORITY``.</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
@@ -148,14 +158,14 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
         <span class="c1"># Initialize or get pending decorators list</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="s2">&quot;_pending_decorators&quot;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="s2">"_pending_decorators"</span><span class="p">):</span>
             <span class="c1"># First decorator - create the wrapper</span>
             <span class="n">original_func</span> <span class="o">=</span> <span class="n">func</span>
 
             <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
             <span class="k">def</span><span class="w"> </span><span class="nf">auto_ordered_wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
                 <span class="c1"># On first call, apply decorators in correct order</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">auto_ordered_wrapper</span><span class="p">,</span> <span class="s2">&quot;_pending_decorators&quot;</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">auto_ordered_wrapper</span><span class="p">,</span> <span class="s2">"_pending_decorators"</span><span class="p">):</span>
                     <span class="c1"># Sort by priority (descending = innermost first)</span>
                     <span class="n">decorators</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
                         <span class="n">auto_ordered_wrapper</span><span class="o">.</span><span class="n">_pending_decorators</span><span class="p">,</span>
@@ -170,10 +180,10 @@
 
                     <span class="c1"># Replace this wrapper with the final decorated function</span>
                     <span class="n">auto_ordered_wrapper</span><span class="o">.</span><span class="n">_final_func</span> <span class="o">=</span> <span class="n">final_func</span>
-                    <span class="nb">delattr</span><span class="p">(</span><span class="n">auto_ordered_wrapper</span><span class="p">,</span> <span class="s2">&quot;_pending_decorators&quot;</span><span class="p">)</span>
+                    <span class="nb">delattr</span><span class="p">(</span><span class="n">auto_ordered_wrapper</span><span class="p">,</span> <span class="s2">"_pending_decorators"</span><span class="p">)</span>
 
                 <span class="c1"># Call the final decorated function</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">auto_ordered_wrapper</span><span class="p">,</span> <span class="s2">&quot;_final_func&quot;</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">auto_ordered_wrapper</span><span class="p">,</span> <span class="s2">"_final_func"</span><span class="p">):</span>
                     <span class="k">return</span> <span class="n">auto_ordered_wrapper</span><span class="o">.</span><span class="n">_final_func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="k">return</span> <span class="n">original_func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -189,17 +199,17 @@
 
 
 <span class="c1"># Create auto-ordering versions</span>
-<span class="n">torch_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">&quot;torch_fn&quot;</span><span class="p">)</span>
-<span class="n">numpy_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">&quot;numpy_fn&quot;</span><span class="p">)</span>
-<span class="n">pandas_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">&quot;pandas_fn&quot;</span><span class="p">)</span>
-<span class="n">batch_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">&quot;batch_fn&quot;</span><span class="p">)</span>
+<span class="n">torch_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">"torch_fn"</span><span class="p">)</span>
+<span class="n">numpy_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">"numpy_fn"</span><span class="p">)</span>
+<span class="n">pandas_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">"pandas_fn"</span><span class="p">)</span>
+<span class="n">batch_fn</span> <span class="o">=</span> <span class="n">AutoOrderDecorator</span><span class="p">(</span><span class="s2">"batch_fn"</span><span class="p">)</span>
 
 
 <span class="c1"># Enable auto-ordering globally</span>
 <div class="viewcode-block" id="enable_auto_order">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.enable_auto_order">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">enable_auto_order</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Enable auto-ordering for all decorators in the scitex_decorators module.</span>
 
 <span class="sd">    This replaces the standard decorators with auto-ordering versions.</span>
@@ -209,13 +219,13 @@
 <span class="sd">    &gt;&gt;&gt; import scitex_decorators</span>
 <span class="sd">    &gt;&gt;&gt; scitex_decorators.enable_auto_order()</span>
 <span class="sd">    &gt;&gt;&gt;</span>
-<span class="sd">    &gt;&gt;&gt; # Now decorators will auto-order regardless of how they&#39;re written</span>
+<span class="sd">    &gt;&gt;&gt; # Now decorators will auto-order regardless of how they're written</span>
 <span class="sd">    &gt;&gt;&gt; @scitex_decorators.batch_fn</span>
 <span class="sd">    &gt;&gt;&gt; @scitex_decorators.torch_fn</span>
 <span class="sd">    &gt;&gt;&gt; def my_func(x):</span>
 <span class="sd">    ...     return x.mean()</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">decorators_module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="sd">    """</span>
+    <span class="n">decorators_module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
 
     <span class="c1"># Replace with auto-ordering versions</span>
     <span class="n">decorators_module</span><span class="o">.</span><span class="n">torch_fn</span> <span class="o">=</span> <span class="n">torch_fn</span>
@@ -223,18 +233,20 @@
     <span class="n">decorators_module</span><span class="o">.</span><span class="n">pandas_fn</span> <span class="o">=</span> <span class="n">pandas_fn</span>
     <span class="n">decorators_module</span><span class="o">.</span><span class="n">batch_fn</span> <span class="o">=</span> <span class="n">batch_fn</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Auto-ordering enabled for scitex decorators!&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Decorators will now apply in predefined order:&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  1. Type conversion (torch_fn, numpy_fn, pandas_fn)&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  2. Batch processing (batch_fn)&quot;</span><span class="p">)</span></div>
+    <span class="n">_console</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Auto-ordering enabled for scitex decorators."</span><span class="p">)</span>
+    <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="s2">"Decorators now apply in predefined order: "</span>
+        <span class="s2">"1. type conversion (torch_fn, numpy_fn, pandas_fn), "</span>
+        <span class="s2">"2. batch processing (batch_fn)."</span>
+    <span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="disable_auto_order">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.disable_auto_order">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">disable_auto_order</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Disable auto-ordering and restore original decorators.&quot;&quot;&quot;</span>
-    <span class="n">decorators_module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="w">    </span><span class="sd">"""Disable auto-ordering and restore original decorators."""</span>
+    <span class="n">decorators_module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
 
     <span class="c1"># Restore original decorators</span>
     <span class="n">decorators_module</span><span class="o">.</span><span class="n">torch_fn</span> <span class="o">=</span> <span class="n">_orig_torch_fn</span>
@@ -242,17 +254,17 @@
     <span class="n">decorators_module</span><span class="o">.</span><span class="n">pandas_fn</span> <span class="o">=</span> <span class="n">_orig_pandas_fn</span>
     <span class="n">decorators_module</span><span class="o">.</span><span class="n">batch_fn</span> <span class="o">=</span> <span class="n">_orig_batch_fn</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Auto-ordering disabled. Using original decorators.&quot;</span><span class="p">)</span></div>
+    <span class="n">_console</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Auto-ordering disabled. Using original decorators."</span><span class="p">)</span></div>
 
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;torch_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;numpy_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;pandas_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;batch_fn&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;enable_auto_order&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;disable_auto_order&quot;</span><span class="p">,</span>
+    <span class="s2">"torch_fn"</span><span class="p">,</span>
+    <span class="s2">"numpy_fn"</span><span class="p">,</span>
+    <span class="s2">"pandas_fn"</span><span class="p">,</span>
+    <span class="s2">"batch_fn"</span><span class="p">,</span>
+    <span class="s2">"enable_auto_order"</span><span class="p">,</span>
+    <span class="s2">"disable_auto_order"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-04-30 15:59:18 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/tests/scitex/decorators/test__pandas_fn.py
 # ----------------------------------------
 import os
 

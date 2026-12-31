@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-06-01 10:30:00 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/decorators/_auto_order.py
 
 """

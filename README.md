@@ -19,10 +19,8 @@
   <a href="https://scitex-decorators.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-decorators?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-decorators/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-decorators/test.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-decorators/actions/workflows/import-smoke-on-ubuntu-py3-12.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-decorators/import-smoke-on-ubuntu-py3-12.yml?branch=develop&label=install-check" alt="install-check"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-decorators/actions/workflows/scitex-dev-quality-audit-on-ubuntu-latest.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-decorators/scitex-dev-quality-audit-on-ubuntu-latest.yml?branch=develop&label=quality" alt="quality"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-decorators"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-decorators/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-decorators/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-decorators/test.yml?branch=develop&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-decorators"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-decorators/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -65,14 +63,6 @@ Each `@<type>_fn` decorator converts inputs to the named type, calls the
 wrapped function, then converts back to the caller's original type. The
 diagram above shows how `_combined.py`, `_auto_order.py`, and the
 caching/timeout decorators compose around the converter family.
-
-> **`@deprecated` lives upstream.** `scitex_decorators.deprecated` is a
-> thin re-export of [`scitex_compat.deprecated`](https://github.com/ywatanabe1989/scitex-compat).
-> The implementation moved there because scitex-compat is dependency-free
-> stdlib, so Layer 0 leaves can use `@deprecated` without pulling numpy.
-> The public surface here is unchanged — `from scitex_decorators import
-> deprecated` keeps working. See [ADR-0001](docs/adr/0001-thin-reexport-of-deprecated.md)
-> for the contract and the SSOT rationale.
 
 ## Quick Start
 
@@ -150,9 +140,7 @@ flowchart LR
 
 ## Status
 
-Standalone fork of `scitex.decorators`. It needs four small packages of
-the ecosystem (scitex-config, scitex-dev, scitex-compat, scitex-logging), not
-the umbrella. The
+Standalone fork of `scitex.decorators`. Its SciTeX runtime dependencies are scitex-config and scitex-logging. The
 umbrella package's `scitex.decorators` import path is preserved via a
 `sys.modules`-alias bridge.
 

@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-04-28 15:45:34 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/tests/scitex/decorators/test__timeout.py
 # ----------------------------------------
 import os
 
@@ -10,6 +8,7 @@ __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
 
 import time
+from threading import Thread
 
 import pytest
 
@@ -162,3 +161,17 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # EOF
+
+
+def test_timeout_expires_when_child_thread_outlives_result():
+    # Arrange
+    @timeout(seconds=0.5)
+    def starts_thread():
+        Thread(target=time.sleep, args=(2,)).start()
+        return "result"
+
+    error = pytest.raises(TimeoutError)
+    # Act
+    # Assert
+    with error:
+        starts_thread()

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-04-30 15:49:06 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/tests/scitex/decorators/test__torch_fn.py
 # ----------------------------------------
 import os
 

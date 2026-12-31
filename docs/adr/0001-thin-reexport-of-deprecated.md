@@ -1,7 +1,9 @@
 # ADR-0001: Re-export `@deprecated` from scitex-compat (do not host the impl)
 
 ## Status
-Accepted (2026-05-29)
+Deferred for 0.2.0 (2026-12-31). Current scitex-compat requires scitex-dev,
+which pulls in PyMuPDF through scitex-scholar. The release keeps the local
+implementation until that runtime dependency is removed.
 
 ## Context
 `scitex_decorators._deprecated` historically hosted a ~200 LoC
