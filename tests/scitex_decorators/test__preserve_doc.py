@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-04-28 15:45:18 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/tests/scitex/decorators/test__preserve_doc.py
 # ----------------------------------------
 import os
 

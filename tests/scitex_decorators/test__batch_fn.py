@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2026-01-04 21:10:00 (ywatanabe)"
 # File: ./tests/scitex/decorators/test__batch_fn.py
 
 """Test batch_fn decorator functionality.
@@ -14,6 +13,8 @@ Key behaviors:
 - Combines results via vstack (concatenation along axis 0)
 - Suitable for row-wise operations, NOT global aggregations
 """
+
+import contextlib
 
 import numpy as np
 import pytest
@@ -37,6 +38,7 @@ class TestBatchFn:
     def test_batch_fn_preserves_row_wise_doubling_across_batches(self):
         """Batched application of ``x * 2`` over 12 rows split into 4 batches
         of 3 must produce the same result as the unbatched computation."""
+
         # Arrange
         @batch_fn
         def double_rows(x, batch_size=4):
@@ -69,6 +71,7 @@ class TestBatchFn:
     def test_batch_fn_default_batch_size_returns_data_unchanged(self):
         """Identity function passed through default batching must reproduce
         the original input values element-for-element."""
+
         # Arrange
         @batch_fn
         def count_calls(x, batch_size=4):
@@ -101,6 +104,7 @@ class TestBatchFn:
     def test_batch_fn_returns_data_when_batch_exceeds_data_size(self):
         """When batch is larger than data, the single-shot result should
         equal the input data exactly."""
+
         # Arrange
         @batch_fn
         def count_calls(x, batch_size=4):
@@ -115,6 +119,7 @@ class TestBatchFn:
     def test_batch_fn_produces_independent_scalar_result_per_batch(self):
         """When each batch reduces to a scalar, the combined output is an
         array of per-batch scalars (no global aggregation)."""
+
         # Arrange
         @batch_fn
         def batch_mean(x, batch_size=4):
@@ -130,6 +135,7 @@ class TestBatchFn:
     def test_batch_fn_handles_tuple_result_doubled_component(self):
         """When the wrapped function returns ``(x*2, x+1)``, the first
         tuple element of the combined output must equal ``x*2``."""
+
         # Arrange
         @batch_fn
         def transform_data(x, batch_size=4):
@@ -144,6 +150,7 @@ class TestBatchFn:
     def test_batch_fn_handles_tuple_result_incremented_component(self):
         """When the wrapped function returns ``(x*2, x+1)``, the second
         tuple element of the combined output must equal ``x+1``."""
+
         # Arrange
         @batch_fn
         def transform_data(x, batch_size=4):
@@ -158,6 +165,7 @@ class TestBatchFn:
     def test_batch_fn_mixed_tuple_array_component_is_vstacked(self):
         """Tuple results mixing an array and a non-stackable element should
         still vstack the array component correctly across batches."""
+
         # Arrange
         @batch_fn
         def describe_rows(x, batch_size=4):
@@ -174,6 +182,7 @@ class TestBatchFn:
     def test_batch_fn_mixed_tuple_non_stackable_uses_first_batch_value(self):
         """Non-stackable tuple elements (lists, strings, ...) take on the
         value produced by the first batch — they are NOT concatenated."""
+
         # Arrange
         @batch_fn
         def describe_rows(x, batch_size=4):
@@ -185,9 +194,72 @@ class TestBatchFn:
         # Assert
         assert labels == ["doubled"]
 
+    @pytest.mark.parametrize("n", [8, 10])
+    def test_batch_fn_keeps_one_dimensional_numpy_results(self, n):
+        """One value per item stays one value per item, also when the last batch is short."""
+        # Arrange
+        double = batch_fn(lambda x: x * 2)
+        data = np.arange(n)
+        # Act
+        result = double(data)
+        # Assert
+        assert np.array_equal(result, data * 2)
+
+    @pytest.mark.parametrize("n", [8, 10])
+    def test_batch_fn_keeps_one_dimensional_torch_results(self, n):
+        # Arrange
+        double = batch_fn(lambda x: x * 2)
+        data = torch.arange(n)
+        # Act
+        result = double(data)
+        # Assert
+        assert torch.equal(result, data * 2)
+
+    def test_batch_fn_gives_one_row_per_batch_for_a_mean_vector(self):
+        """A vector that is not one value per item is one result of the batch."""
+        # Arrange
+        mean = batch_fn(lambda x: x.mean(axis=0))
+        # Act
+        result = mean(np.ones((10, 3)))
+        # Assert
+        assert result.shape == (3, 3)
+
+    def test_batch_fn_keeps_every_label(self):
+        # Arrange
+        label = batch_fn(lambda x: (x, [f"item {int(v)}" for v in x]))
+        # Act
+        _, labels = label(np.arange(10))
+        # Assert
+        assert labels == [f"item {i}" for i in range(10)]
+
+    def test_batch_fn_joins_float32_numbers(self):
+        # Arrange
+        total = batch_fn(lambda x: x.sum())
+        # Act
+        result = total(np.ones(8, dtype=np.float32))
+        # Assert
+        assert np.array_equal(result, [4, 4])
+
+    def test_batch_fn_calls_a_failing_function_once(self):
+        """The function may write files: a failure must not run it again."""
+        # Arrange
+        calls = []
+
+        @batch_fn
+        def broken(x):
+            calls.append(len(x))
+            raise ValueError("the real reason")
+
+        # Act
+        with contextlib.suppress(ValueError):
+            broken(np.arange(3))
+        # Assert
+        assert calls == [3]
+
     def test_batch_fn_with_torch_fn_preserves_2d_tensor_shape(self):
         """Stacking batch_fn over torch_fn for a 2D-preserving function
         must reproduce the unbatched torch result."""
+
         # Arrange
         @batch_fn
         @torch_fn
@@ -203,6 +275,7 @@ class TestBatchFn:
     def test_batch_fn_with_torch_fn_handles_multidim_column_slice(self):
         """A torch-backed batch function that slices columns (N, 5) -> (N, 2)
         must vstack correctly across batches and equal the direct slice."""
+
         # Arrange
         @batch_fn
         @torch_fn
@@ -218,6 +291,7 @@ class TestBatchFn:
     def test_batch_fn_omits_batch_size_kwarg_when_function_lacks_param(self):
         """When the wrapped function's signature does not declare a
         ``batch_size`` parameter, batch_fn must not pass it through."""
+
         # Arrange
         @batch_fn
         def no_batch_param(x):
@@ -232,6 +306,7 @@ class TestBatchFn:
     def test_batch_fn_forwards_additional_kwargs_to_wrapped_function(self):
         """User-supplied kwargs (other than ``batch_size``) must be passed
         through to the wrapped function unchanged across all batches."""
+
         # Arrange
         @batch_fn
         def scale_rows(x, scale=1.0, batch_size=4):
@@ -247,6 +322,7 @@ class TestBatchFn:
     def test_batch_fn_handles_empty_input_array_gracefully(self):
         """An empty input array must round-trip through batch_fn without
         error and yield an empty result."""
+
         # Arrange
         @batch_fn
         def process(x, batch_size=4):
@@ -278,6 +354,7 @@ class TestBatchFn:
     def test_batch_fn_uneven_batches_recombine_original_values(self):
         """Even when batch sizes are uneven, the recombined output values
         must equal the original input element-wise."""
+
         # Arrange
         @batch_fn
         def reshape_only(x, batch_size=4):
@@ -292,6 +369,7 @@ class TestBatchFn:
     def test_batch_fn_normalises_rows_independently_in_2d_arrays(self):
         """Row-wise normalisation (subtract row mean) batched across the
         first axis must equal the unbatched result."""
+
         # Arrange
         @batch_fn
         def normalize_rows(x, batch_size=4):
@@ -314,6 +392,7 @@ class TestBatchFnWithOtherDecorators:
     def test_batch_fn_with_torch_fn_scales_numpy_input_correctly(self):
         """batch_fn → torch_fn on numpy input must scale the rows by 3
         and return a numpy-compatible result equal to ``data * 3``."""
+
         # Arrange
         @batch_fn
         @torch_fn
@@ -329,6 +408,7 @@ class TestBatchFnWithOtherDecorators:
     def test_batch_fn_with_numpy_fn_scales_torch_input_correctly(self):
         """batch_fn → numpy_fn on torch input must scale rows by 2.5 and
         return a numpy-compatible result equal to ``data.numpy() * 2.5``."""
+
         # Arrange
         @batch_fn
         @numpy_fn
@@ -344,6 +424,7 @@ class TestBatchFnWithOtherDecorators:
     def test_batch_fn_with_torch_fn_increments_torch_input_correctly(self):
         """Nested batch_fn → torch_fn over a torch tensor must add 1 to
         every element and match the unbatched torch result."""
+
         # Arrange
         @batch_fn
         @torch_fn
@@ -361,11 +442,26 @@ class TestBatchFnWithOtherDecorators:
 # TestBatchFnEdgeCases — Boundary conditions
 # --------------------------------------------------------------------------- #
 class TestBatchFnEdgeCases:
-    """Test edge cases for batch_fn"""
+    """Test edge cases for batch_fn."""
+
+    @pytest.mark.parametrize("batch_size", [0, -1])
+    def test_rejects_nonpositive_batch_size(self, batch_size):
+        # Arrange
+        @batch_fn
+        def identity(values):
+            return values
+
+        values = np.arange(3)
+        error = pytest.raises(ValueError, match="batch_size must be positive")
+        # Act
+        # Assert
+        with error:
+            identity(values, batch_size=batch_size)
 
     def test_batch_fn_handles_single_row_2d_array_input(self):
         """A single-row 2D input must round-trip through batch_fn with
         ``x * 2`` semantics applied to that one row."""
+
         # Arrange
         @batch_fn
         def process(x, batch_size=4):
@@ -398,6 +494,7 @@ class TestBatchFnEdgeCases:
     def test_batch_fn_exact_batch_boundary_returns_input_values(self):
         """When ``len(x)`` is an exact multiple of ``batch_size`` the
         recombined output must equal the input element-wise."""
+
         # Arrange
         @batch_fn
         def identity(x, batch_size=4):
@@ -412,6 +509,7 @@ class TestBatchFnEdgeCases:
     def test_batch_fn_preserves_float32_dtype_through_batching(self):
         """A float32 input must remain float32 after recombination through
         batch_fn's vstack step."""
+
         # Arrange
         @batch_fn
         def identity(x, batch_size=4):

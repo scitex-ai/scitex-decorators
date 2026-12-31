@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-06-01 10:30:00 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/decorators/_auto_order.py
 
 """
@@ -68,7 +67,12 @@ ORIGINAL_DECORATORS = {
 
 
 class AutoOrderDecorator:
-    """Decorator that collects and applies decorators in predefined order."""
+    """One of the four ordered decorators, made from its *name*.
+
+    Not a decorator for your functions: ``AutoOrderDecorator("numpy_fn")`` is
+    what ``enable_auto_order()`` puts in the place of ``numpy_fn``. Names are
+    those of ``DECORATOR_PRIORITY``.
+    """
 
     def __init__(self, name: str):
         self.name = name

@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-decorators"
-version = "0.1.12"
+version = "0.2.0"
 description = "Decorator library: numpy_fn/torch_fn/pandas_fn/xarray_fn/signal_fn type converters, caching, batching, deprecation — standalone module from the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.9"
-authors = [{name = "Yusuke Watanabe", email = "noreply@scitex.ai"}]
+authors = [{name = "SciTeX"}]
 keywords = ["scitex", "decorators", "caching", "joblib", "numpy", "torch"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -21,12 +21,6 @@ dependencies = [
     "numpy",
     "tqdm",
     "scitex-config>=0.3.0",
-    # try_import_optional helper for gating heavy extras (torch/pandas/xarray).
-    "scitex-dev>=0.11.7",
-    # Canonical @deprecated lives in scitex-compat (zero-runtime-dep). The
-    # scitex_decorators.deprecated symbol re-exports from there; see SOC.md
-    # SSOT section.
-    "scitex-compat>=0.1.0",
     # enable/disable_auto_order status lines (PS-220: no builtin print).
     "scitex-logging>=0.2.5",
 ]
@@ -34,7 +28,7 @@ dependencies = [
 [project.optional-dependencies]
 # The ONE runtime extra (scitex-dev general/01_ecosystem/26: the only extra is
 # `all`). Each library below is imported only through
-# scitex_decorators._optional_deps, which raises an ImportError naming
+# scitex_decorators._runtime._optional_deps, which raises an ImportError naming
 # `pip install "scitex-decorators[all]"` when it is absent.
 all = [
     # --- caching: cache_disk / cache_disk_async ---------------------------
@@ -65,15 +59,15 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ywatanabe1989/scitex-decorators"
-Repository = "https://github.com/ywatanabe1989/scitex-decorators"
+Homepage = "https://github.com/scitex-ai/scitex-decorators"
+Repository = "https://github.com/scitex-ai/scitex-decorators"
 Documentation = "https://scitex-decorators.readthedocs.io"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-scitex_decorators = ["_skills/**/*.md"]
+scitex_decorators = ["_skills/**/*.md", "_sphinx_html/**/*"]
 
 [project.entry-points."scitex_dev.skills"]
 scitex-decorators = "scitex_decorators"
@@ -103,15 +97,3 @@ ignore = ["E501"]
 
 [tool.scitex-linter]
 library_dirs = ["src", "tests", "apps", "config", "docs", "examples"]
-
-[tool.scitex_dev.audit]
-# PS-168 — Per-package secret + env-var prefix in GitHub Actions workflows.
-# `GH_PERSONAL_ACCESS_TOKEN` is the ecosystem-wide cross-cutting PAT used
-# by the contributor-assistant CLA action. The natural GITHUB_* namespace
-# is reserved by GitHub Actions on the secret-name surface (HTTP 422 on
-# every `gh secret set`), so the GH_ shorthand is the canonical
-# substitute and is registered ecosystem-wide via PR #122 on scitex-dev
-# (EXCEPTION_SECRETS_DEFAULT). This per-package entry pins the same
-# exception inline so the audit passes on every scitex-dev version,
-# independent of release timing.
-ps168_secret_exceptions = ["GH_PERSONAL_ACCESS_TOKEN"]

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-05-18 06:07:01 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/tests/scitex/decorators/test__numpy_fn.py
 # ----------------------------------------
 import os
 

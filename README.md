@@ -19,10 +19,8 @@
   <a href="https://scitex-decorators.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-decorators?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-decorators/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-decorators/test.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-decorators/actions/workflows/import-smoke-on-ubuntu-py3-12.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-decorators/import-smoke-on-ubuntu-py3-12.yml?branch=develop&label=install-check" alt="install-check"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-decorators/actions/workflows/scitex-dev-quality-audit-on-ubuntu-latest.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-decorators/scitex-dev-quality-audit-on-ubuntu-latest.yml?branch=develop&label=quality" alt="quality"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-decorators"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-decorators/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-decorators/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-decorators/test.yml?branch=develop&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-decorators"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-decorators/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -46,7 +44,7 @@ pip install "scitex-decorators[all]"
 
 ```mermaid
 flowchart LR
-    AO["@auto_order"] --> CV["@*_fn converters"]
+    AO["enable_auto_order()"] --> CV["@*_fn converters"]
     CV --> NP["@numpy_fn"]
     CV --> PD["@pandas_fn"]
     CV --> XR["@xarray_fn"]
@@ -58,21 +56,13 @@ flowchart LR
     DEP["@deprecated"] -.-> NP & PD & TR
     TO["@timeout"] -.-> CV
     NI["@not_implemented"] -.-> CV
-    CO["@combined<br/>(stack of @*_fn)"] --> NP & PD & TR
+    CO["@batch_*_fn<br/>(conversion + batching)"] --> NP & PD & TR
 ```
 
 Each `@<type>_fn` decorator converts inputs to the named type, calls the
 wrapped function, then converts back to the caller's original type. The
 diagram above shows how `_combined.py`, `_auto_order.py`, and the
 caching/timeout decorators compose around the converter family.
-
-> **`@deprecated` lives upstream.** `scitex_decorators.deprecated` is a
-> thin re-export of [`scitex_compat.deprecated`](https://github.com/ywatanabe1989/scitex-compat).
-> The implementation moved there because scitex-compat is dependency-free
-> stdlib, so Layer 0 leaves can use `@deprecated` without pulling numpy.
-> The public surface here is unchanged — `from scitex_decorators import
-> deprecated` keeps working. See [ADR-0001](docs/adr/0001-thin-reexport-of-deprecated.md)
-> for the contract and the SSOT rationale.
 
 ## Quick Start
 
@@ -104,12 +94,12 @@ import scitex_decorators as dec
 # Caching (joblib for disk, dict for mem)
 @dec.cache_disk        ; @dec.cache_disk_async    ; @dec.cache_mem
 
-# Batching
+# Batching; the size goes into the call: f(x, batch_size=256)
 @dec.batch_fn          ; @dec.batch_numpy_fn / batch_torch_fn / batch_pandas_fn
 
 # Lifecycle
 @dec.deprecated(reason="…")
-@dec.not_implemented
+@dec.not_implemented       # a call warns and returns None
 @dec.preserve_doc
 @dec.timeout(seconds=10)
 @dec.wrap
@@ -118,7 +108,7 @@ import scitex_decorators as dec
 dec.enable_auto_order() ; dec.disable_auto_order()
 
 # Conversion helpers
-dec.to_numpy(x) ; dec.to_torch(x)
+(array,) = dec.to_numpy(x) ; (tensor,) = dec.to_torch(x)   # one entry per argument
 dec.is_torch(x) ; dec.is_cuda(x)
 ```
 
@@ -150,7 +140,7 @@ flowchart LR
 
 ## Status
 
-Standalone fork of `scitex.decorators`. Zero scitex.* runtime deps. The
+Standalone fork of `scitex.decorators`. Its SciTeX runtime dependencies are scitex-config and scitex-logging. The
 umbrella package's `scitex.decorators` import path is preserved via a
 `sys.modules`-alias bridge.
 
@@ -158,7 +148,7 @@ umbrella package's `scitex.decorators` import path is preserved via a
 
 `scitex-decorators` is part of [**SciTeX**](https://scitex.ai). Install via
 the umbrella with `pip install scitex[decorators]` to use as
-`scitex.decorators` (Python) or `scitex decorators ...` (CLI).
+`scitex.decorators` (Python). It has no CLI.
 
 >Four Freedoms for Research
 >

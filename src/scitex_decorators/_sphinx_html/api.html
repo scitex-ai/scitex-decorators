@@ -6,15 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>API &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=297ad043"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -113,7 +114,10 @@ timeout, and ordering helpers.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="scitex_decorators.AutoOrderDecorator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">AutoOrderDecorator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_auto_order.html#AutoOrderDecorator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.AutoOrderDecorator" title="Link to this definition"></a></dt>
-<dd><p>Decorator that collects and applies decorators in predefined order.</p>
+<dd><p>One of the four ordered decorators, made from its <em>name</em>.</p>
+<p>Not a decorator for your functions: <code class="docutils literal notranslate"><span class="pre">AutoOrderDecorator(&quot;numpy_fn&quot;)</span></code> is
+what <code class="docutils literal notranslate"><span class="pre">enable_auto_order()</span></code> puts in the place of <code class="docutils literal notranslate"><span class="pre">numpy_fn</span></code>. Names are
+those of <code class="docutils literal notranslate"><span class="pre">DECORATOR_PRIORITY</span></code>.</p>
 </dd></dl>
 
 <dl class="py exception">
@@ -124,9 +128,18 @@ timeout, and ordering helpers.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_decorators.batch_fn">
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">batch_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_batch_fn.html#batch_fn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.batch_fn" title="Link to this definition"></a></dt>
-<dd><dl class="field-list simple">
+<dd><p>Call <em>func</em> on slices of its first argument and join the results.</p>
+<p>The size of the slices is given in the call (default 4), not to the
+decorator:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nd">@batch_fn</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">per_item</span><span class="p">(</span><span class="n">x</span><span class="p">):</span> <span class="o">...</span>
+
+<span class="n">per_item</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -137,17 +150,17 @@ timeout, and ordering helpers.</p>
 <dd><p>Combined decorator: numpy_fn → batch_fn.</p>
 <p>Converts inputs to numpy arrays, then processes in batches.
 This is the recommended order for NumPy operations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
-</dd>
-</dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@numpy_batch_fn</span>
 <span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">axis</span><span class="p">)</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -156,17 +169,17 @@ This is the recommended order for NumPy operations.</p>
 <dd><p>Combined decorator: pandas_fn → batch_fn.</p>
 <p>Converts inputs to pandas DataFrames, then processes in batches.
 This is the recommended order for Pandas operations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
-</dd>
-</dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@pandas_batch_fn</span>
 <span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -175,17 +188,17 @@ This is the recommended order for Pandas operations.</p>
 <dd><p>Combined decorator: torch_fn → batch_fn.</p>
 <p>Converts inputs to torch tensors, then processes in batches.
 This is the recommended order for PyTorch operations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
-</dd>
-</dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@torch_batch_fn</span>
 <span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="n">dim</span><span class="p">)</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -231,20 +244,16 @@ the <code class="docutils literal notranslate"><span class="pre">scitex.io</span
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_decorators.deprecated">
-<span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">deprecated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward_to</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_compat/_compat.html#deprecated"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.deprecated" title="Link to this definition"></a></dt>
-<dd><p>Mark a function as deprecated, optionally forwarding calls to its replacement.</p>
-<p>Canonical SSOT for the ecosystem (see SOC.md). Pure stdlib — safe for any
-Layer 0 leaf to import without dragging numpy / scitex-decorators.</p>
+<span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">deprecated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward_to</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_deprecated.html#deprecated"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.deprecated" title="Link to this definition"></a></dt>
+<dd><p>A decorator to mark functions as deprecated. It will result in a warning being emitted
+when the function is used.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reason</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Human-readable explanation of why the function was deprecated.</p></li>
-<li><p><strong>forward_to</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Dotted module path to the replacement, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;..session.start&quot;</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&quot;scitex.session.start&quot;</span></code>. When provided, calls are forwarded to the
-new function (via <code class="docutils literal notranslate"><span class="pre">importlib</span></code>) and the wrapper’s docstring is
-auto-generated by combining a deprecation notice with the target’s
-docstring. Relative paths starting with <code class="docutils literal notranslate"><span class="pre">..</span></code> are resolved against
-the decorated function’s <code class="docutils literal notranslate"><span class="pre">__module__</span></code>.</p></li>
+<li><p><strong>reason</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – A human-readable string explaining why this function was deprecated.</p></li>
+<li><p><strong>forward_to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Optional module path to forward calls to (e.g., “..session.start”).
+If provided, calls will be forwarded to the new function instead of
+executing the original deprecated function.</p></li>
 </ul>
 </dd>
 </dl>
@@ -265,7 +274,7 @@ the decorated function’s <code class="docutils literal notranslate"><span clas
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">scitex_decorators</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">scitex_decorators</span><span class="o">.</span><span class="n">enable_auto_order</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Now decorators will auto-order regardless of how they&#39;re written</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Now decorators will auto-order regardless of how they're written</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nd">@scitex_decorators</span><span class="o">.</span><span class="n">batch_fn</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nd">@scitex_decorators</span><span class="o">.</span><span class="n">torch_fn</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">my_func</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
@@ -280,7 +289,7 @@ the decorated function’s <code class="docutils literal notranslate"><span clas
 <dd><p>Check if any input is a CUDA tensor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -297,7 +306,7 @@ the decorated function’s <code class="docutils literal notranslate"><span clas
 <dd><p>Check if any input is a PyTorch tensor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -305,13 +314,17 @@ the decorated function’s <code class="docutils literal notranslate"><span clas
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_decorators.not_implemented">
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">not_implemented</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_not_implemented.html#not_implemented"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.not_implemented" title="Link to this definition"></a></dt>
-<dd><p>Decorator to mark methods as not implemented, issue a warning, and prevent their execution.</p>
+<dd><p>Decorator to mark methods as not implemented: a call warns and does nothing else.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>func</strong> (<em>callable</em>) – The function or method to decorate.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A wrapper function that issues a warning and raises NotImplementedError when called.</p>
+<dd class="field-even"><p><dl class="simple">
+<dt>A wrapper that issues a FutureWarning and returns None. It does not run</dt><dd><p>the function and does not raise.</p>
+</dd>
+</dl>
+</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>callable</p>
@@ -325,17 +338,17 @@ the decorated function’s <code class="docutils literal notranslate"><span clas
 <dd><p>Combined decorator: numpy_fn → batch_fn.</p>
 <p>Converts inputs to numpy arrays, then processes in batches.
 This is the recommended order for NumPy operations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
-</dd>
-</dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@numpy_batch_fn</span>
 <span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">axis</span><span class="p">)</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -343,7 +356,7 @@ This is the recommended order for NumPy operations.</p>
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">numpy_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_numpy_fn.html#numpy_fn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.numpy_fn" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -354,17 +367,17 @@ This is the recommended order for NumPy operations.</p>
 <dd><p>Combined decorator: pandas_fn → batch_fn.</p>
 <p>Converts inputs to pandas DataFrames, then processes in batches.
 This is the recommended order for Pandas operations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
-</dd>
-</dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@pandas_batch_fn</span>
 <span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -372,7 +385,7 @@ This is the recommended order for Pandas operations.</p>
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">pandas_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_pandas_fn.html#pandas_fn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.pandas_fn" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -392,7 +405,7 @@ This is the recommended order for Pandas operations.</p>
 - Other arguments (like sampling frequency, bands, etc.) should remain as-is</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -400,15 +413,23 @@ This is the recommended order for Pandas operations.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_decorators.timeout">
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">timeout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_message</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Timeout'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_timeout.html#timeout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.timeout" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Raise <code class="docutils literal notranslate"><span class="pre">TimeoutError(error_message)</span></code> if the call exceeds <code class="docutils literal notranslate"><span class="pre">seconds</span></code>.</p>
+<p>The wrapped function runs in a child process. Its return value is
+returned; an exception it raises is re-raised in the caller. A child that
+dies without reporting (killed, crashed, unpicklable exception) raises
+<code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> naming its exit code instead of blocking forever.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_decorators.to_numpy">
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">to_numpy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_return_if&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_converters.html#to_numpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.to_numpy" title="Link to this definition"></a></dt>
 <dd><p>Convert various data types to NumPy arrays.</p>
+<p>Returns a tuple with one entry per argument, also for a single one:
+<code class="docutils literal notranslate"><span class="pre">(array,)</span> <span class="pre">=</span> <span class="pre">to_numpy(x)</span></code>. Keyword arguments come back as a dict (as
+<code class="docutils literal notranslate"><span class="pre">(args,</span> <span class="pre">kwargs)</span></code> when there are both).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -417,9 +438,15 @@ This is the recommended order for Pandas operations.</p>
 <dt class="sig sig-object py" id="scitex_decorators.to_torch">
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">to_torch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_return_if&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_converters.html#to_torch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.to_torch" title="Link to this definition"></a></dt>
 <dd><p>Convert various data types to PyTorch tensors.</p>
+<p>Returns a tuple with one entry per argument, also for a single one:
+<code class="docutils literal notranslate"><span class="pre">(tensor,)</span> <span class="pre">=</span> <span class="pre">to_torch(x)</span></code>. Keyword arguments come back as a dict (as
+<code class="docutils literal notranslate"><span class="pre">(args,</span> <span class="pre">kwargs)</span></code> when there are both).</p>
+<p>The target device is <em>device</em>, else a <code class="docutils literal notranslate"><span class="pre">device</span></code> keyword argument, else
+<code class="docutils literal notranslate"><span class="pre">default_device()</span></code> – “cuda” only when this torch build can run on the
+present GPU.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -430,17 +457,17 @@ This is the recommended order for Pandas operations.</p>
 <dd><p>Combined decorator: torch_fn → batch_fn.</p>
 <p>Converts inputs to torch tensors, then processes in batches.
 This is the recommended order for PyTorch operations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
-</dd>
-</dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@torch_batch_fn</span>
 <span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="n">dim</span><span class="p">)</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -457,24 +484,22 @@ gracefully. Preserves the original input type in the output.</p>
 <li><p>Preserves dimension tuples like dim=(0, 1)</p></li>
 <li><p>Handles nested lists/tuples gracefully</p></li>
 <li><p>Automatically converts axis to dim for torch functions</p></li>
-<li><p>Applies device=”cuda” if available</p></li>
+<li><p>Places tensors on CUDA when the installed torch build can run on the
+present GPU, else on the CPU (see <code class="docutils literal notranslate"><span class="pre">_runtime._device.default_device</span></code>)</p></li>
 <li><p>Returns output in same type as input (numpy-&gt;numpy, pandas-&gt;pandas, etc.)</p></li>
 </ul>
 <dl class="field-list simple">
-<dt class="field-odd">type func<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+<dt class="field-odd">param func<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The function to decorate</p>
 </dd>
-<dt class="field-even">param func<span class="colon">:</span></dt>
-<dd class="field-even"><p>The function to decorate</p>
+<dt class="field-even">type func<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
-<dt class="field-odd">type func<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Callable</p>
+<dt class="field-odd">returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The decorated function</p>
 </dd>
-<dt class="field-even">returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The decorated function</p>
-</dd>
-<dt class="field-odd">rtype<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Callable</p>
+<dt class="field-even">rtype<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -525,7 +550,7 @@ or when you want to ensure function metadata is preserved.</p>
 <span class="sig-prename descclassname"><span class="pre">scitex_decorators.</span></span><span class="sig-name descname"><span class="pre">xarray_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/scitex_decorators/_xarray_fn.html#xarray_fn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_decorators.xarray_fn" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.14)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>

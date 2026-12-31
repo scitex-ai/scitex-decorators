@@ -11,12 +11,7 @@ name: ci
 # Pin the actual production commit qualified after the ordinary source merge;
 # runner-group SHA admission must not assume branch/SHA alias equivalence.
 #
-# Runner policy (operator 2026-10-03): company compute02/03/04 runners are
-# organization-only and require confirmed original actor, triggering actor
-# and same-repository PR author membership. Forks and unknown membership
-# run on GitHub-hosted hardware. Pass the repository/org CI_RUNS_ON preference
-# to the authoritative reusable admission workflow; the preference and labels
-# confer no authorization. An absent variable defaults to ubuntu-latest.
+# Checks run on GitHub-hosted runners.
 #
 # Required-status-check contexts (branch protection must reference these;
 # under workflow_call GitHub renders "<caller-job-id> / <reusable job name>"):
@@ -55,25 +50,27 @@ concurrency:
 # PRs, so this was never the attacker-triggerable exposure that cla.yml had.
 # It is over-broad forwarding: every secret the repo holds, offered to four
 # workflows that between them want one optional token. Fixed on merit.
+#
 jobs:
   pytest-matrix:
     uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@cd4e545a20a1e35385ffe88f4a963ae3c500819b
     with:
-      runs_on: ${{ vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}
+      xdist_workers: '4'
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   import-smoke:
     uses: scitex-ai/.github/.github/workflows/import-smoke.yml@cd4e545a20a1e35385ffe88f4a963ae3c500819b
     with:
-      runs_on: ${{ vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}
 
   quality-audit:
     uses: scitex-ai/.github/.github/workflows/quality-audit.yml@cd4e545a20a1e35385ffe88f4a963ae3c500819b
     with:
-      runs_on: ${{ vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}
 
   rtd-sphinx-build:
     uses: scitex-ai/.github/.github/workflows/rtd-sphinx-build.yml@cd4e545a20a1e35385ffe88f4a963ae3c500819b
     with:
-      runs_on: ${{ vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}

@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._preserve_doc &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._preserve_doc &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,7 +75,6 @@
   <h1>Source code for scitex_decorators._preserve_doc</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-11-14 07:44:00 (ywatanabe)&quot;</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/decorators/_preserve_doc.py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
@@ -83,7 +83,7 @@
 <div class="viewcode-block" id="preserve_doc">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.preserve_doc">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">preserve_doc</span><span class="p">(</span><span class="n">loader_func</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Wrap the loader functions to preserve their docstrings&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Wrap the loader functions to preserve their docstrings"""</span>
 
     <span class="nd">@wraps</span><span class="p">(</span><span class="n">loader_func</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>

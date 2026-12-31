@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 05:58:41 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/decorators/_timeout.py
 
 """Run a function in a child process and give up after a wall-clock budget."""
@@ -40,36 +39,41 @@ def timeout(seconds=10, error_message="Timeout"):
             )
             process.start()
 
-            # Read the result BEFORE joining: a child cannot exit until its
-            # queued result is drained, so join-then-get stalls (and used to
-            # misreport a large result as a timeout).
             deadline = time.monotonic() + seconds
-            while True:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    process.terminate()
-                    process.join()
-                    raise TimeoutError(error_message)
-                try:
-                    status, payload = result_queue.get(
-                        timeout=min(_POLL_INTERVAL_S, remaining)
-                    )
-                    break
-                except _queue.Empty:
-                    if process.is_alive():
-                        continue
-                    # The child exited; anything it queued has been flushed.
+            try:
+                # The child must flush its queued result before it can exit.
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError(error_message)
                     try:
-                        status, payload = result_queue.get(timeout=_POLL_INTERVAL_S)
+                        status, payload = result_queue.get(
+                            timeout=min(_POLL_INTERVAL_S, remaining)
+                        )
                         break
                     except _queue.Empty:
-                        process.join()
-                        raise RuntimeError(
-                            f"{getattr(func, '__name__', func)!s} exited with "
-                            f"code {process.exitcode} without returning a result"
-                        ) from None
+                        if process.is_alive():
+                            continue
+                        try:
+                            status, payload = result_queue.get_nowait()
+                            break
+                        except _queue.Empty:
+                            raise RuntimeError(
+                                f"{getattr(func, '__name__', func)!s} exited with "
+                                f"code {process.exitcode} without returning a result"
+                            ) from None
 
-            process.join()
+                # The child may still have non-daemon threads after reporting.
+                process.join(timeout=max(0, deadline - time.monotonic()))
+                if process.is_alive():
+                    raise TimeoutError(error_message)
+            finally:
+                if process.is_alive():
+                    process.kill()
+                    process.join()
+                process.close()
+                result_queue.close()
+
             if status == "error":
                 raise payload
             return payload

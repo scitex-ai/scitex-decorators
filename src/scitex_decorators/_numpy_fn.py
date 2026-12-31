@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-04-30 15:29:53 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_numpy_fn.py
 # ----------------------------------------
 import os
 
@@ -10,8 +8,6 @@ __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
 
 import numpy as np
-
-THIS_FILE = "/home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_numpy_fn.py"
 
 from functools import wraps
 from typing import Any as _Any
@@ -74,7 +70,7 @@ def numpy_fn(func: Callable) -> Callable:
                 ):
                     torch = import_torch("numpy_fn")
 
-                    return torch.tensor(results)
+                    return torch.tensor(results, device=original_object.device)
                 elif (
                     hasattr(original_object, "__class__")
                     and original_object.__class__.__name__ == "DataFrame"

@@ -13,10 +13,8 @@ tags: [scitex-decorators-installation]
 pip install scitex-decorators
 ```
 
-Pure-Python core. Type-conversion / batching / lifecycle decorators all
-work out-of-the-box; the type-conversion decorators that target a
-specific library (`@torch_fn`, `@pandas_fn`, `@xarray_fn`) only become
-useful once that library is installed.
+Pure-Python core: `@numpy_fn`, `@batch_fn`, `@batch_numpy_fn`, `@cache_mem` and
+the lifecycle decorators work with it. The others need the libraries below.
 
 ## Optional capabilities: `[all]`
 
@@ -43,7 +41,7 @@ python -c "from scitex_decorators import numpy_fn, batch_fn, deprecated, timeout
 ## Editable install (development)
 
 ```bash
-git clone https://github.com/ywatanabe1989/scitex-decorators
+git clone https://github.com/scitex-ai/scitex-decorators
 cd scitex-decorators
 pip install -e '.[dev]'
 ```

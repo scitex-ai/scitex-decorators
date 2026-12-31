@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._numpy_fn &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._numpy_fn &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,24 +75,21 @@
   <h1>Source code for scitex_decorators._numpy_fn</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-04-30 15:29:53 (ywatanabe)&quot;</span>
-<span class="c1"># File: /home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_numpy_fn.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
-<span class="n">__FILE__</span> <span class="o">=</span> <span class="s2">&quot;./src/scitex/decorators/_numpy_fn.py&quot;</span>
+<span class="n">__FILE__</span> <span class="o">=</span> <span class="s2">"./src/scitex/decorators/_numpy_fn.py"</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
 <span class="c1"># ----------------------------------------</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-<span class="n">THIS_FILE</span> <span class="o">=</span> <span class="s2">&quot;/home/ywatanabe/proj/scitex_repo/src/scitex/decorators/_numpy_fn.py&quot;</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span> <span class="k">as</span> <span class="n">_Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">_return_always</span><span class="p">,</span> <span class="n">is_nested_decorator</span><span class="p">,</span> <span class="n">to_numpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._runtime._optional_deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_pandas</span><span class="p">,</span> <span class="n">import_torch</span>
 
 
 <div class="viewcode-block" id="numpy_fn">
@@ -105,7 +103,7 @@
             <span class="k">return</span> <span class="n">results</span>
 
         <span class="c1"># Set the current decorator context</span>
-        <span class="n">wrapper</span><span class="o">.</span><span class="n">_current_decorator</span> <span class="o">=</span> <span class="s2">&quot;numpy_fn&quot;</span>
+        <span class="n">wrapper</span><span class="o">.</span><span class="n">_current_decorator</span> <span class="o">=</span> <span class="s2">"numpy_fn"</span>
 
         <span class="c1"># Store original object for type preservation</span>
         <span class="n">original_object</span> <span class="o">=</span> <span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">args</span> <span class="k">else</span> <span class="kc">None</span>
@@ -115,7 +113,7 @@
         <span class="p">)</span>
 
         <span class="c1"># Skip strict assertion for certain types that may not convert to arrays</span>
-        <span class="c1"># Instead, convert what we can and pass through what we can&#39;t</span>
+        <span class="c1"># Instead, convert what we can and pass through what we can't</span>
         <span class="n">validated_args</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">arg_index</span><span class="p">,</span> <span class="n">arg</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">converted_args</span><span class="p">):</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
@@ -144,24 +142,24 @@
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
                     <span class="k">return</span> <span class="n">results</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
                 <span class="k">elif</span> <span class="p">(</span>
-                    <span class="nb">hasattr</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="s2">&quot;__class__&quot;</span><span class="p">)</span>
-                    <span class="ow">and</span> <span class="n">original_object</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;Tensor&quot;</span>
+                    <span class="nb">hasattr</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="s2">"__class__"</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="n">original_object</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"Tensor"</span>
                 <span class="p">):</span>
-                    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+                    <span class="n">torch</span> <span class="o">=</span> <span class="n">import_torch</span><span class="p">(</span><span class="s2">"numpy_fn"</span><span class="p">)</span>
 
-                    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">original_object</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
                 <span class="k">elif</span> <span class="p">(</span>
-                    <span class="nb">hasattr</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="s2">&quot;__class__&quot;</span><span class="p">)</span>
-                    <span class="ow">and</span> <span class="n">original_object</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;DataFrame&quot;</span>
+                    <span class="nb">hasattr</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="s2">"__class__"</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="n">original_object</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"DataFrame"</span>
                 <span class="p">):</span>
-                    <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+                    <span class="n">pd</span> <span class="o">=</span> <span class="n">import_pandas</span><span class="p">(</span><span class="s2">"numpy_fn"</span><span class="p">)</span>
 
                     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
                 <span class="k">elif</span> <span class="p">(</span>
-                    <span class="nb">hasattr</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="s2">&quot;__class__&quot;</span><span class="p">)</span>
-                    <span class="ow">and</span> <span class="n">original_object</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;Series&quot;</span>
+                    <span class="nb">hasattr</span><span class="p">(</span><span class="n">original_object</span><span class="p">,</span> <span class="s2">"__class__"</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="n">original_object</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"Series"</span>
                 <span class="p">):</span>
-                    <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+                    <span class="n">pd</span> <span class="o">=</span> <span class="n">import_pandas</span><span class="p">(</span><span class="s2">"numpy_fn"</span><span class="p">)</span>
 
                     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">results</span>
@@ -170,7 +168,7 @@
 
     <span class="c1"># Mark as a wrapper for detection</span>
     <span class="n">wrapper</span><span class="o">.</span><span class="n">_is_wrapper</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="n">wrapper</span><span class="o">.</span><span class="n">_decorator_type</span> <span class="o">=</span> <span class="s2">&quot;numpy_fn&quot;</span>
+    <span class="n">wrapper</span><span class="o">.</span><span class="n">_decorator_type</span> <span class="o">=</span> <span class="s2">"numpy_fn"</span>
     <span class="k">return</span> <span class="n">wrapper</span></div>
 
 

@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_decorators._not_implemented &mdash; scitex-decorators 0.1.12 documentation</title>
+  <title>scitex_decorators._not_implemented &mdash; scitex-decorators 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,8 +75,6 @@
   <h1>Source code for scitex_decorators._not_implemented</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!./env/bin/python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-06-07 22:16:25 (ywatanabe)&quot;</span>
-<span class="c1"># /home/ywatanabe/proj/scitex/src/scitex/gen/_not_implemented.py</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
@@ -83,25 +82,23 @@
 <div class="viewcode-block" id="not_implemented">
 <a class="viewcode-back" href="../../api.html#scitex_decorators.not_implemented">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">not_implemented</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Decorator to mark methods as not implemented, issue a warning, and prevent their execution.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Decorator to mark methods as not implemented: a call warns and does nothing else.</span>
 
 <span class="sd">    Arguments:</span>
 <span class="sd">        func (callable): The function or method to decorate.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        callable: A wrapper function that issues a warning and raises NotImplementedError when called.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">        callable: A wrapper that issues a FutureWarning and returns None. It does not run</span>
+<span class="sd">            the function and does not raise.</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="c1"># Issue a warning before raising the error</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Attempt to use unimplemented method: &#39;</span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">&#39;. This method is not yet available.&quot;</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"Attempt to use unimplemented method: '</span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">'. This method is not yet available."</span><span class="p">,</span>
             <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="c1"># # Raise the NotImplementedError</span>
-        <span class="c1"># raise NotImplementedError(f&quot;The method &#39;{func.__name__}&#39; is not implemented yet.&quot;)</span>
 
     <span class="k">return</span> <span class="n">wrapper</span></div>
 

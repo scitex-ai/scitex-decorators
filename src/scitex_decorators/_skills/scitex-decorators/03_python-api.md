@@ -21,7 +21,7 @@ from scitex_decorators import (
     # Lifecycle
     deprecated, not_implemented, timeout, preserve_doc, wrap,
     # Ordering
-    AutoOrderDecorator, enable_auto_order, disable_auto_order,
+    enable_auto_order, disable_auto_order, AutoOrderDecorator,
     # Conversion helpers
     to_numpy, to_torch,
     is_cuda, is_torch, is_nested_decorator,
@@ -37,7 +37,7 @@ from scitex_decorators import (
 | `@torch_fn`  | `torch.Tensor`     | needs `[all]` extra          |
 | `@pandas_fn` | `pandas.DataFrame` | needs `[all]` extra          |
 | `@xarray_fn` | `xarray.DataArray` | needs `[all]` extra          |
-| `@signal_fn` | numpy + axis-aware | for time-series              |
+| `@signal_fn` | `torch.Tensor`     | first argument only; needs `[all]` extra |
 
 ## Caching
 
@@ -45,38 +45,51 @@ from scitex_decorators import (
 |---------------------|----------------|-------------------|
 | `@cache_disk`       | joblib         | yes               |
 | `@cache_disk_async` | joblib (async) | yes               |
-| `@cache_mem`        | LRU in-process | no                |
+| `@cache_mem`        | in-process, no size limit; hashable arguments | no |
 
-Cache lives at `local_state.runtime_path("decorators", "cache")`.
+Cache lives at `local_state.runtime_path("decorators", "cache")`, that is
+`$SCITEX_DIR/decorators/runtime/cache` (default `~/.scitex`).
 
 ## Batching
 
-`@batch_fn(batch_size=N)` slices the input, calls the wrapped function
-per batch, and concatenates outputs. The combinators
-(`batch_numpy_fn`, `numpy_batch_fn`, `batch_torch_fn`, …) compose batching
-with type-conversion in both stacking orders, so you don't need to
-worry about which goes outermost.
+`@batch_fn` slices the first argument, calls the wrapped function per batch and
+joins the results. The size goes into the call, `f(x, batch_size=N)` (default 4).
+
+| The function returns per batch               | Joined result                      |
+|----------------------------------------------|------------------------------------|
+| An array or tensor with one entry per item   | Concatenated along the first axis  |
+| A vector of another length, such as a mean   | One row per batch                  |
+| A number or an array without dimensions      | One value per batch                |
+| A list                                       | One list                           |
+| A tuple of these                             | A tuple, each entry joined         |
+
+`batch_numpy_fn`, `batch_torch_fn` and `batch_pandas_fn` convert the arguments
+once and then batch. `numpy_batch_fn`, `torch_batch_fn` and `pandas_batch_fn`
+are second names of the same functions.
 
 ## Lifecycle
 
 | Decorator           | Purpose                                   |
 |---------------------|-------------------------------------------|
-| `@deprecated(...)`  | Emit `DeprecationWarning` on call         |
-| `@not_implemented`  | Raise `NotImplementedError` on call       |
-| `@timeout(seconds)` | Raise on timeout                          |
+| `@deprecated(reason=None, forward_to=None)` | Emit `DeprecationWarning` on call; `forward_to` is a dotted path to call instead |
+| `@not_implemented`  | Emit `FutureWarning` and return `None` without running the function |
+| `@timeout(seconds=10)` | Run in a child process; raise `TimeoutError` on timeout |
 | `@preserve_doc`     | Preserve docstring through other wrappers |
 | `@wrap`             | functools.wraps with extra hygiene        |
 
 ## Ordering
 
-`@AutoOrderDecorator` resolves the canonical stacking order so you
-don't need to memorize which conversion goes outside the cache.
-`enable_auto_order()` / `disable_auto_order()` toggle the global
-default.
+`enable_auto_order()` replaces `scitex_decorators.numpy_fn`, `.torch_fn`,
+`.pandas_fn` and `.batch_fn` by versions that work in either stacking order;
+`disable_auto_order()` restores them. Use them through the module, since names
+imported before keep the old version. Caches are not ordered.
+`AutoOrderDecorator(name)` makes one of these four versions; it is not a
+decorator for your functions.
 
 ## Conversion helpers
 
-`to_numpy(x)`, `to_torch(x, device=...)` — explicit conversions.
+`to_numpy(x, ...)`, `to_torch(x, ..., device=None)` — explicit conversions. They
+return a tuple with one entry per argument: `(array,) = to_numpy(x)`.
 `is_cuda(t)`, `is_torch(x)`, `is_nested_decorator()`, plus
 `ConversionWarning` for use in your own code.
 

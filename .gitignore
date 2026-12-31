@@ -24,3 +24,4 @@ docs/sphinx/api/
 !.scitex/*/runtime/.gitkeep
 !.scitex/*/runtime/README.md
 /.worktrees/
+.coverage.*
